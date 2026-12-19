@@ -143,15 +143,15 @@ export function pickBossFlashPharmQuestion(rhythmId: RhythmId): PharmQuestion {
   const byId = new Map(MEDICATION_QUESTIONS.map((q) => [q.id, q]));
   const map: Partial<Record<RhythmId, string[]>> = {
     SVT: ['arr_adenosine'],
-    VT: ['arr_amiodarone_vt', 'arr_magnesium_tdp'],
-    VF: ['arr_amiodarone_vt', 'arr_adrenaline_arrest'],
+    VT: ['arr_amiodarone_vt'],
+    VF: ['arr_amiodarone_vt'],
     ASYSTOLE: ['arr_adrenaline_arrest'],
     SINUS_BRADY: ['arr_atropine_brady', 'safe_bb_contra'],
     AFIB: ['arr_beta_rate_pvc', 'arr_digoxin_af_hf', 'ac_warfarin_edu', 'safe_bb_verapamil'],
     AFLUTTER: ['arr_beta_rate_pvc', 'arr_digoxin_af_hf'],
     PVC: ['arr_beta_rate_pvc', 'safe_digoxin_tox'],
     MOBITZ_2: ['safe_bb_contra', 'safe_bb_verapamil'],
-    AV_BLOCK_3: ['safe_bb_contra', 'arr_atropine_brady'],
+    AV_BLOCK_3: ['safe_bb_contra'],
   };
 
   const candidates = (map[rhythmId] ?? [])

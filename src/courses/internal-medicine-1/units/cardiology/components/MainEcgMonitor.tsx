@@ -143,7 +143,8 @@ export const MainEcgMonitor: React.FC<MainEcgMonitorProps> = ({
       prevSignalRef.current = freezeSignal;
       handleToggleFreeze();
     }
-  });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [freezeSignal]);
 
   // Countdown for 4s Freeze button in competitive game mode (timers continue so Coffee stays essential!)
   useEffect(() => {
@@ -457,7 +458,11 @@ export const MainEcgMonitor: React.FC<MainEcgMonitorProps> = ({
           <div className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center">
             <div className="px-3.5 py-2 rounded-2xl bg-slate-950/90 border-2 border-amber-300 text-amber-200 font-black text-[13.5px] flex items-center gap-2 shadow-[0_0_28px_rgba(251,191,36,0.7)]">
               <Zap className="w-5 h-5 fill-amber-300 text-amber-300 animate-pulse" />
-              <span>שוק הצליח — חזר לסינוס תקין!</span>
+              <span>
+                {patient?.rhythmId === 'VT'
+                  ? 'היפוך מסונכרן הצליח — חזר לסינוס!'
+                  : 'דפיברילציה הצליחה — חזר לסינוס!'}
+              </span>
             </div>
           </div>
         </>

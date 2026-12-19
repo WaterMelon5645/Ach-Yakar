@@ -212,8 +212,8 @@ export function computeDiagnosisReward(params: {
     coins = Math.ceil(coins * 1.2);
   }
 
-  // Excel from vending machine: x1.5 coins (rounded up) on Fast/Blitz diagnoses (>50% stability)
-  if (params.excelActive && params.stabilityPct > 50) {
+  // Excel from vending machine: x1.5 coins (rounded up) on Fast/Blitz diagnoses (>=50% stability)
+  if (params.excelActive && params.stabilityPct >= 50) {
     coins = Math.ceil(coins * 1.5);
   }
 

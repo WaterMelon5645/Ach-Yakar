@@ -45,6 +45,8 @@ export const PharmBlitzScreen: React.FC<PharmBlitzScreenProps> = ({
 
   const savedRef = useRef(false);
   const advanceTimerRef = useRef<number | null>(null);
+  const indexRef = useRef(0);
+  const queueLenRef = useRef(MED_ROOM_BLITZ_CASES.length);
 
   const currentCase = queue[index % queue.length];
   const shuffledChoices = useMemo<MedRoomChoice[]>(() => {
@@ -56,6 +58,10 @@ export const PharmBlitzScreen: React.FC<PharmBlitzScreenProps> = ({
     (finalScore: number, finalCleared: number) => {
       if (savedRef.current) return;
       savedRef.current = true;
+      if (advanceTimerRef.current !== null) {
+        window.clearTimeout(advanceTimerRef.current);
+        advanceTimerRef.current = null;
+      }
       setFinished(true);
       soundEngine.playCleanWaveFanfare();
       const res = recordPharm1BlitzResult(finalScore, finalCleared);
@@ -114,22 +120,31 @@ export const PharmBlitzScreen: React.FC<PharmBlitzScreenProps> = ({
     }
 
     advanceTimerRef.current = window.setTimeout(() => {
+      advanceTimerRef.current = null;
+      if (savedRef.current) return;
       setFeedback(null);
-      setIndex((prev) => {
-        const next = prev + 1;
-        if (next >= queue.length) {
-          setQueue(shuffleArray(MED_ROOM_BLITZ_CASES));
-          return 0;
-        }
-        return next;
-      });
+      const next = indexRef.current + 1;
+      if (next >= queueLenRef.current) {
+        const fresh = shuffleArray(MED_ROOM_BLITZ_CASES);
+        queueLenRef.current = fresh.length;
+        indexRef.current = 0;
+        setQueue(fresh);
+        setIndex(0);
+      } else {
+        indexRef.current = next;
+        setIndex(next);
+      }
     }, isCorrect ? 520 : 1150);
   };
 
   const handleRestart = () => {
     if (advanceTimerRef.current !== null) window.clearTimeout(advanceTimerRef.current);
+    advanceTimerRef.current = null;
     savedRef.current = false;
-    setQueue(shuffleArray(MED_ROOM_BLITZ_CASES));
+    const fresh = shuffleArray(MED_ROOM_BLITZ_CASES);
+    queueLenRef.current = fresh.length;
+    indexRef.current = 0;
+    setQueue(fresh);
     setIndex(0);
     setTimeLeft(60);
     setScore(0);
@@ -276,6 +291,29 @@ export const PharmBlitzScreen: React.FC<PharmBlitzScreenProps> = ({
               {currentCase.subline}
             </p>
           )}
+          {currentCase.vitals && currentCase.vitals.length > 0 && (
+            <div
+              className={`grid gap-1.5 pt-1 ${
+                currentCase.vitals.length === 2 ? 'grid-cols-2' : 'grid-cols-3'
+              }`}
+            >
+              {currentCase.vitals.map((v, idx) => (
+                <div
+                  key={idx}
+                  className={`rounded-xl border px-2 py-1.5 text-center ${
+                    v.alert
+                      ? 'bg-rose-500/25 border-rose-400/65 text-rose-100'
+                      : 'bg-white/[0.06] border-white/15 text-slate-100'
+                  }`}
+                >
+                  <div className="text-[9.5px] font-bold opacity-85 truncate">{v.label}</div>
+                  <div className="text-[11.5px] font-black font-mono-num leading-tight mt-0.5">
+                    {v.value}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* 4 Tactile Choices */}
@@ -303,7 +341,7 @@ export const PharmBlitzScreen: React.FC<PharmBlitzScreenProps> = ({
                 className={`w-full rounded-2xl border p-3 text-right transition-all active:scale-[0.98] ${btnStyle}`}
               >
                 <div className="text-[13px] font-black leading-snug">{ch.title}</div>
-                {ch.subtitle && (
+                {Boolean(feedback) && ch.subtitle && (
                   <div className="text-[10.5px] font-semibold opacity-80 mt-0.5 leading-snug">
                     {ch.subtitle}
                   </div>

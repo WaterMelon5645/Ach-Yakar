@@ -64,9 +64,23 @@ function parseIncomingChallenge(): ChallengeInfo | null {
     const targetRaw = Number(params.get('target'));
     if (!Number.isFinite(targetRaw) || targetRaw <= 0) return null;
     const challengerRaw = params.get('challenger')?.trim().slice(0, 20);
+    const courseRaw = params.get('course')?.trim();
+    const validCourses: CourseId[] = [
+      'internal_med_1',
+      'pharmacology_1',
+      'surgical_1',
+      'pediatrics_1',
+      'geriatrics',
+      'clinical_principles',
+    ];
+    const courseId =
+      courseRaw && validCourses.includes(courseRaw as CourseId)
+        ? (courseRaw as CourseId)
+        : undefined;
     return {
       challenger: challengerRaw || 'חבר שלך',
       targetScore: Math.min(999999, Math.round(targetRaw)),
+      courseId,
     };
   } catch {
     return null;

@@ -33,7 +33,9 @@ export const PharmMonographScreen: React.FC<PharmMonographScreenProps> = ({ onEx
         drug.mechanism,
         drug.indications,
         drug.adverseEffects,
+        drug.contraindications,
         drug.nursingFocus,
+        drug.lecturerNote ?? '',
         drug.searchTags ?? '',
       ]
         .join(' ')

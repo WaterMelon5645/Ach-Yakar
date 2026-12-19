@@ -4,7 +4,7 @@ import { EXAM_QUESTIONS_PART2 } from './examQuestionsPart2';
 
 /**
  * Complete Verified Pharmacology 1 Exam Question Bank (117 questions across all 8 units:
- * 59 in Part 1 + 58 in Part 2? Currently 18+10+16+15 = 59 in Part 1 & 15+14+13+16 = 58 in Part 2 ← 117 questions!).
+ * 59 in Part 1 + 58 in Part 2 (18+10+16+15 = 59 & 15+14+13+16 = 58 ← 117 questions total).
  */
 export const PHARM_EXAM_QUESTIONS: PharmExamQuestion[] = [
   ...EXAM_QUESTIONS_PART1,

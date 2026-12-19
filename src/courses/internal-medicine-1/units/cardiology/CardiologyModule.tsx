@@ -307,6 +307,7 @@ export function CardiologyModule({
   const bossFlashPharmRef = useRef<{ question: PharmQuestion; rhythmLabel: string } | null>(null);
   const mciBackupQueueRef = useRef<RhythmId[]>([]);
   const yigalBossQueueRef = useRef<RhythmId[]>([]);
+  const bossDiagnosedCountRef = useRef<number>(0);
   const yigalInspectionRef = useRef<YigalInspectionState | null>(null);
   const yigalIntroSecRef = useRef(0);
   const eventCooldownRef = useRef(28);
@@ -652,6 +653,24 @@ export function CardiologyModule({
     [announceNewMedals, flashPortraitMood, openWaveIntermission, showMicroBubble, spawnPopup]
   );
 
+  /** Ends a boss encounter cleanly without victory rewards if 0 boss patients were diagnosed */
+  const endBossWithoutVictory = useCallback(() => {
+    const boss = activeBossRef.current;
+    const bossWave = boss?.wave ?? waveNumberRef.current;
+    activeBossRef.current = null;
+    setActiveBoss(null);
+    mciBackupQueueRef.current = [];
+    yigalBossQueueRef.current = [];
+    streamsRef.current.clear();
+    ecgTimesRef.current.clear();
+    const empty: (PatientInstance | null)[] = [null, null, null, null];
+    bedsRef.current = empty;
+    setBeds(empty);
+    activeBedRef.current = null;
+    setActiveBedIndex(null);
+    openWaveIntermission(bossWave, false, null);
+  }, [openWaveIntermission]);
+
   /** Launches one of the 3 RNG Boss Encounters on Wave 3, 6, 9... */
   const launchBossWave = useCallback(
     (bossType: BossType, wave: number) => {
@@ -663,6 +682,7 @@ export function CardiologyModule({
       ecgTimesRef.current.clear();
       mciBackupQueueRef.current = [];
       yigalBossQueueRef.current = [];
+      bossDiagnosedCountRef.current = 0;
       upcomingBossRef.current = null;
       setUpcomingBoss(null);
 
@@ -1368,7 +1388,11 @@ export function CardiologyModule({
                 activeBedRef.current = 0;
                 setActiveBedIndex(0);
               } else {
-                completeBossVictory(0);
+                if (bossDiagnosedCountRef.current > 0) {
+                  completeBossVictory(0);
+                } else {
+                  endBossWithoutVictory();
+                }
                 return;
               }
             }
@@ -1398,6 +1422,7 @@ export function CardiologyModule({
           }
         } else if (activeBossRef.current?.type === 'mci' && doorsClosedSecRef.current <= 0 && mciBackupQueueRef.current.length > 0) {
           // Spawn MCI backup once doors unlock
+          let spawnedAny = false;
           for (let i = 0; i < 4 && mciBackupQueueRef.current.length > 0; i++) {
             if (!finalBeds[i]) {
               const nextR = mciBackupQueueRef.current.shift()!;
@@ -1405,6 +1430,21 @@ export function CardiologyModule({
                 idx === i ? createPatientForBed(i, nextR, { isBossPatient: true }) : b
               );
               changed = true;
+              spawnedAny = true;
+            }
+          }
+          if (spawnedAny && activeBossRef.current) {
+            const updatedMci: ActiveBossState = {
+              ...activeBossRef.current,
+              mciRemainingSpawns: mciBackupQueueRef.current.length,
+            };
+            activeBossRef.current = updatedMci;
+            setActiveBoss(updatedMci);
+            if (activeBedRef.current === null) {
+              const nextUrgent = findNextUrgentBed(finalBeds);
+              activeBedRef.current = nextUrgent;
+              setActiveBedIndex(nextUrgent);
+              applyAutoSwitchGuard(nextUrgent);
             }
           }
         }
@@ -1446,6 +1486,7 @@ export function CardiologyModule({
     maybeTriggerRareEvent,
     createPatientForBed,
     completeBossVictory,
+    endBossWithoutVictory,
   ]);
 
   const handleRWaveTrigger = useCallback((spo2: number) => {
@@ -1711,6 +1752,7 @@ export function CardiologyModule({
 
         // 3. DR. YIGAL MORNING ROUNDS BOSS: 2 ECGs -> Flash Pharmacology Quiz!
         if (boss.type === 'yigal_rounds') {
+          bossDiagnosedCountRef.current += 1;
           streamsRef.current.delete(patient.uid);
           ecgTimesRef.current.delete(patient.uid);
           const nextStep = boss.step + 1;
@@ -1830,7 +1872,10 @@ export function CardiologyModule({
           soundEngine.playDefibShock();
           hapticsEngine.vibrateDefibShock();
           flashPortraitMood('hyped', 1500);
-          showMicroBubble('איזה שוק! ⚡', 'gold');
+          showMicroBubble(
+            patient.rhythmId === 'VT' ? 'היפוך מסונכרן! ⚡' : 'דפיברילציה! ⚡',
+            'gold'
+          );
 
           const shockRes = updatePlayerStats((s) => {
             s.totalDefibShocks += 1;
@@ -2024,7 +2069,11 @@ export function CardiologyModule({
           }
           bedsRef.current = clearedBeds;
           setBeds(clearedBeds);
-          completeBossVictory(0);
+          if (bossDiagnosedCountRef.current > 0) {
+            completeBossVictory(0);
+          } else {
+            endBossWithoutVictory();
+          }
           return;
         } else {
           bedsRef.current = clearedBeds;
@@ -2051,6 +2100,7 @@ export function CardiologyModule({
       announceNewMedals,
       createPatientForBed,
       completeBossVictory,
+      endBossWithoutVictory,
       flashPortraitMood,
       showMicroBubble,
     ]
@@ -2679,6 +2729,19 @@ export function CardiologyModule({
                     <button
                       type="button"
                       onClick={() => {
+                        if (pendingTimeoutRef.current !== null) {
+                          window.clearTimeout(pendingTimeoutRef.current);
+                          pendingTimeoutRef.current = null;
+                        }
+                        if (switchGuardTimerRef.current !== null) {
+                          window.clearTimeout(switchGuardTimerRef.current);
+                          switchGuardTimerRef.current = null;
+                        }
+                        answerLockedRef.current = false;
+                        setAnswerLocked(false);
+                        shockingSinusRef.current = false;
+                        setShockingSinus(false);
+                        setHighlightedCorrectId(null);
                         setUserPaused(false);
                         userPausedRef.current = false;
                         soundEngine.setFlatlineActive(false);

@@ -503,7 +503,10 @@ export const PharmacologyModeScreen: React.FC<PharmacologyModeScreenProps> = ({
               {sessionMistakeIds.length > 0 && (
                 <button
                   type="button"
-                  onClick={() => startFreshSession('mistakes', 'set10', sessionMistakeIds)}
+                  onClick={() => {
+                    setCategory('mistakes');
+                    startFreshSession('mistakes', 'set10', sessionMistakeIds);
+                  }}
                   className="w-full py-3 rounded-2xl bg-gradient-to-l from-rose-500 to-amber-500 text-slate-950 font-black text-sm flex items-center justify-center gap-1.5 shadow-lg active:scale-95 transition-transform"
                 >
                   <RotateCcw className="w-4 h-4" />

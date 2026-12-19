@@ -92,7 +92,7 @@ export const PharmFlashcardsScreen: React.FC<PharmFlashcardsScreenProps> = ({ on
       { id: 'receptors' as DeckFilter, label: '⚡ קולטנים' },
       { id: 'antidotes_traps' as DeckFilter, label: '🚨 אנטידוטים ומלכודות' },
       { id: 'pk_formulas' as DeckFilter, label: '🧮 נוסחאות PK/PD' },
-      ...PHARM_UNITS.map((u) => ({
+      ...PHARM_UNITS.filter((u) => DRUG_MONOGRAPHS.some((d) => d.unitId === u.id)).map((u) => ({
         id: u.id as DeckFilter,
         label: `${u.emoji} ${u.shortTitle}`,
       })),
@@ -129,6 +129,7 @@ export const PharmFlashcardsScreen: React.FC<PharmFlashcardsScreenProps> = ({ on
   };
 
   const handleMarkKnown = () => {
+    if (cards.length === 0) return;
     soundEngine.playSuccess(2, false);
     hapticsEngine.vibrateSuccess();
     setKnownCount((k) => k + 1);
@@ -136,19 +137,23 @@ export const PharmFlashcardsScreen: React.FC<PharmFlashcardsScreenProps> = ({ on
   };
 
   const handleMarkReview = () => {
-    // Re-insert the current card 3 slots ahead so student drills it again!
+    if (cards.length === 0) return;
+    // Re-insert the current card 3 slots ahead so student drills it again cleanly!
     const current = cards[index];
-    if (current && cards.length > 2) {
-      setCards((prev) => {
-        const nextArr = [...prev];
-        const insertAt = Math.min(nextArr.length, index + 4);
-        nextArr.splice(insertAt, 0, { ...current, id: `${current.id}_r${Date.now()}` });
-        return nextArr;
-      });
-    }
     hapticsEngine.vibrateCarouselSnap();
     setReviewCount((r) => r + 1);
-    goNext();
+    setFlipped(false);
+    if (current && cards.length > 2) {
+      const nextArr = [...cards];
+      const insertAt =
+        index + 4 <= nextArr.length ? index + 4 : Math.min(nextArr.length, (index + 4) % nextArr.length);
+      nextArr.splice(insertAt, 0, { ...current, id: `${current.id}_r${Date.now()}` });
+      const adjustedNext = insertAt <= index ? (index + 2) % nextArr.length : (index + 1) % nextArr.length;
+      setCards(nextArr);
+      setIndex(adjustedNext);
+    } else {
+      setIndex((i) => (i + 1) % cards.length);
+    }
   };
 
   const card = cards[index];
@@ -342,8 +347,9 @@ export const PharmFlashcardsScreen: React.FC<PharmFlashcardsScreenProps> = ({ on
         <div className="grid grid-cols-2 gap-2">
           <button
             type="button"
+            disabled={!card}
             onClick={handleMarkReview}
-            className="py-2.5 rounded-2xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/45 text-amber-100 font-black text-[12.5px] flex items-center justify-center gap-1.5 active:scale-95 transition-all"
+            className="py-2.5 rounded-2xl bg-amber-500/20 hover:bg-amber-500/30 disabled:opacity-40 border border-amber-400/45 text-amber-100 font-black text-[12.5px] flex items-center justify-center gap-1.5 active:scale-95 transition-all"
           >
             <RotateCcw className="w-4 h-4" />
             <span>צריך חיזוק</span>
@@ -351,8 +357,9 @@ export const PharmFlashcardsScreen: React.FC<PharmFlashcardsScreenProps> = ({ on
 
           <button
             type="button"
+            disabled={!card}
             onClick={handleMarkKnown}
-            className="py-2.5 rounded-2xl bg-emerald-500/25 hover:bg-emerald-500/35 border border-emerald-400/50 text-emerald-100 font-black text-[12.5px] flex items-center justify-center gap-1.5 active:scale-95 transition-all"
+            className="py-2.5 rounded-2xl bg-emerald-500/25 hover:bg-emerald-500/35 disabled:opacity-40 border border-emerald-400/50 text-emerald-100 font-black text-[12.5px] flex items-center justify-center gap-1.5 active:scale-95 transition-all"
           >
             <Check className="w-4 h-4" />
             <span>יודע/ת פיקס!</span>

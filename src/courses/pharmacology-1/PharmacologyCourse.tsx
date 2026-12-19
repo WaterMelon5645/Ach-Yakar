@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import type { AchYakarProfile, Pharm1DifficultyId } from '../../core/types/platform';
+import type { AchYakarProfile, Pharm1DifficultyId, Pharm1UnitId } from '../../core/types/platform';
 import { PharmacologyLobby } from './PharmacologyLobby';
 import { MedRoomShiftScreen } from './components/MedRoomShiftScreen';
 import { PharmBlitzScreen } from './components/PharmBlitzScreen';
@@ -31,6 +31,7 @@ export const PharmacologyCourse: React.FC<PharmacologyCourseProps> = ({
 }) => {
   const [screen, setScreen] = useState<Pharm1Screen>('lobby');
   const [difficulty, setDifficulty] = useState<Pharm1DifficultyId>('ward_nurse');
+  const [practiceUnitFilter, setPracticeUnitFilter] = useState<Pharm1UnitId | undefined>(undefined);
 
   if (screen === 'medroom') {
     return (
@@ -57,8 +58,12 @@ export const PharmacologyCourse: React.FC<PharmacologyCourseProps> = ({
     return (
       <PharmPracticeScreen
         profile={profile}
+        initialUnitFilter={practiceUnitFilter}
         onProfileUpdated={onProfileUpdated}
-        onExit={() => setScreen('lobby')}
+        onExit={() => {
+          setPracticeUnitFilter(undefined);
+          setScreen('lobby');
+        }}
       />
     );
   }
@@ -84,7 +89,10 @@ export const PharmacologyCourse: React.FC<PharmacologyCourseProps> = ({
         setScreen('medroom');
       }}
       onStartBlitz={() => setScreen('blitz')}
-      onOpenPractice={() => setScreen('practice')}
+      onOpenPractice={(unitFilter) => {
+        setPracticeUnitFilter(unitFilter);
+        setScreen('practice');
+      }}
       onOpenFlashcards={() => setScreen('flashcards')}
       onOpenMonographs={() => setScreen('monographs')}
       onOpenLeaderboard={onOpenLeaderboard}

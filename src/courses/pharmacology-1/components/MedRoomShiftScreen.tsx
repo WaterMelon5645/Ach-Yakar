@@ -164,7 +164,6 @@ export const MedRoomShiftScreen: React.FC<MedRoomShiftScreenProps> = ({
   const [maxStreak, setMaxStreak] = useState(0);
   const [correctCount, setCorrectCount] = useState(0);
   const [bossesWon, setBossesWon] = useState(0);
-  const [wavesCleared, setWavesCleared] = useState(0);
 
   const maxTimeForCase = currentCase.isBoss ? diffCfg.bossSeconds : diffCfg.secondsPerRound;
   const [timeLeft, setTimeLeft] = useState<number>(maxTimeForCase);
@@ -220,7 +219,7 @@ export const MedRoomShiftScreen: React.FC<MedRoomShiftScreenProps> = ({
   }, []);
 
   const finalizeShift = useCallback(
-    (finalScore: number, finalMaxStreak: number, finalCorrect: number, finalBosses: number, finalWaves: number) => {
+    (finalScore: number, finalMaxStreak: number, finalCorrect: number, finalBosses: number, finalWave: number) => {
       if (savedShiftRef.current) return;
       savedShiftRef.current = true;
       setPhase('summary');
@@ -250,7 +249,7 @@ export const MedRoomShiftScreen: React.FC<MedRoomShiftScreenProps> = ({
           nickname,
           playerId: res.profile.playerId,
           rawScore: finalScore,
-          metaSummary: `גל ${Math.max(1, finalWaves + 1)} · רצף ${finalMaxStreak} · ${diffCfg.label}`,
+          metaSummary: `גל ${Math.max(1, finalWave)} · רצף ${finalMaxStreak} · ${diffCfg.label}`,
           avatarCode: encodeAvatarCode(res.profile.avatar),
         })
           .then((sub) => {
@@ -332,7 +331,6 @@ export const MedRoomShiftScreen: React.FC<MedRoomShiftScreenProps> = ({
           waveMistakes === 0
             ? `גל ${wave} הושלם נקי! +${wavePts} בונוס`
             : `גל ${wave} הושלם! +${wavePts} בונוס`;
-        setWavesCleared((w) => w + 1);
         soundEngine.playCleanWaveFanfare();
         hapticsEngine.vibratePositiveEvent();
       } else {
@@ -462,10 +460,10 @@ export const MedRoomShiftScreen: React.FC<MedRoomShiftScreenProps> = ({
       if (decision === 'approve') {
         handleWrongAnswer('אישרתם פקודה עם דגל אדום קליני!');
       } else {
-        // Correct first step! Grant +5s bonus and ask for the exact clinical red flag
+        // Correct first step! Grant full +5s bonus and ask for the exact clinical red flag
         soundEngine.playItemCatch(true);
         hapticsEngine.vibrateSuccess();
-        setTimeLeft((t) => Math.min(maxTimeForCase, Number((t + 5).toFixed(1))));
+        setTimeLeft((t) => Number((t + 5).toFixed(1)));
         setHoldStep('pick_reason');
       }
     }
@@ -483,7 +481,7 @@ export const MedRoomShiftScreen: React.FC<MedRoomShiftScreenProps> = ({
 
   const handleContinueAfterDebrief = () => {
     if (hearts <= 0) {
-      finalizeShift(score, maxStreak, correctCount, bossesWon, wavesCleared);
+      finalizeShift(score, maxStreak, correctCount, bossesWon, wave);
     } else {
       const justEndedWave = slotInWave === ROUNDS_PER_WAVE;
       advanceToNextRound(justEndedWave);
@@ -506,7 +504,6 @@ export const MedRoomShiftScreen: React.FC<MedRoomShiftScreenProps> = ({
     setMaxStreak(0);
     setCorrectCount(0);
     setBossesWon(0);
-    setWavesCleared(0);
     setTimeLeft(diffCfg.secondsPerRound);
     setHoldStep('decide');
     setSelectedChoiceId(null);
@@ -520,7 +517,7 @@ export const MedRoomShiftScreen: React.FC<MedRoomShiftScreenProps> = ({
 
   const handleShareChallenge = () => {
     const cleanName = encodeURIComponent(profile.displayName.trim() || 'אח יקר');
-    const url = `${window.location.origin}/?challenger=${cleanName}&target=${score}`;
+    const url = `${window.location.origin}/?challenger=${cleanName}&target=${score}&course=pharmacology_1`;
     const text = `💊 הצלחתי להגיע ל-${score.toLocaleString('en-US')} נק׳ במשמרת חדר התרופות של "אח יקר" (רמת ${diffCfg.label}, רצף ${maxStreak})! נראה אותך עוקף אותי:\n${url}`;
     window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
   };
@@ -904,22 +901,30 @@ export const MedRoomShiftScreen: React.FC<MedRoomShiftScreenProps> = ({
               </div>
 
               {currentCase.orderCard.vitals && currentCase.orderCard.vitals.length > 0 && (
-                <div className="grid grid-cols-3 gap-1.5">
-                  {currentCase.orderCard.vitals.map((v, idx) => (
-                    <div
-                      key={idx}
-                      className={`rounded-xl border px-2 py-1.5 text-center ${
-                        v.alert
-                          ? 'bg-rose-500/20 border-rose-400/60 text-rose-100'
-                          : 'bg-white/[0.05] border-white/10 text-slate-100'
-                      }`}
-                    >
-                      <div className="text-[9.5px] font-bold opacity-80 truncate">{v.label}</div>
-                      <div className="text-[11.5px] font-black font-mono-num leading-tight mt-0.5">
-                        {v.value}
+                <div
+                  className={`grid gap-1.5 ${
+                    currentCase.orderCard.vitals.length === 2 ? 'grid-cols-2' : 'grid-cols-3'
+                  }`}
+                >
+                  {currentCase.orderCard.vitals.map((v, idx) => {
+                    const revealAlert =
+                      v.alert && (phase !== 'playing' || holdStep === 'pick_reason');
+                    return (
+                      <div
+                        key={idx}
+                        className={`rounded-xl border px-2 py-1.5 text-center ${
+                          revealAlert
+                            ? 'bg-rose-500/20 border-rose-400/60 text-rose-100'
+                            : 'bg-white/[0.05] border-white/10 text-slate-100'
+                        }`}
+                      >
+                        <div className="text-[9.5px] font-bold opacity-80 truncate">{v.label}</div>
+                        <div className="text-[11.5px] font-black font-mono-num leading-tight mt-0.5">
+                          {v.value}
+                        </div>
                       </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
             </section>
@@ -975,7 +980,7 @@ export const MedRoomShiftScreen: React.FC<MedRoomShiftScreenProps> = ({
                       className={`w-full rounded-2xl border p-3 text-right active:scale-[0.98] transition-all ${cls}`}
                     >
                       <div className="text-[13px] font-black leading-snug">{r.title}</div>
-                      {r.subtitle && (
+                      {phase !== 'playing' && r.subtitle && (
                         <div className="text-[10.5px] font-semibold opacity-80 mt-0.5">
                           {r.subtitle}
                         </div>
@@ -1011,7 +1016,11 @@ export const MedRoomShiftScreen: React.FC<MedRoomShiftScreenProps> = ({
 
               {/* Optional Vitals for SOS Antidote / Drawer Pick */}
               {currentCase.vitals && currentCase.vitals.length > 0 && (
-                <div className="grid grid-cols-3 gap-1.5 pt-1">
+                <div
+                  className={`grid gap-1.5 pt-1 ${
+                    currentCase.vitals.length === 2 ? 'grid-cols-2' : 'grid-cols-3'
+                  }`}
+                >
                   {currentCase.vitals.map((v, idx) => (
                     <div
                       key={idx}
@@ -1079,7 +1088,7 @@ export const MedRoomShiftScreen: React.FC<MedRoomShiftScreenProps> = ({
                       />
                       <div>
                         <div className="text-[13px] font-black leading-tight">{ch.title}</div>
-                        {ch.subtitle && (
+                        {phase !== 'playing' && ch.subtitle && (
                           <div className="text-[10px] font-semibold opacity-80 mt-1 leading-snug">
                             {ch.subtitle}
                           </div>
@@ -1110,7 +1119,7 @@ export const MedRoomShiftScreen: React.FC<MedRoomShiftScreenProps> = ({
                       className={`w-full rounded-2xl border p-3 text-right active:scale-[0.98] transition-all ${btnCls}`}
                     >
                       <div className="text-[13px] font-black leading-snug">{ch.title}</div>
-                      {ch.subtitle && (
+                      {phase !== 'playing' && ch.subtitle && (
                         <div className="text-[10.5px] font-semibold opacity-80 mt-0.5 leading-snug">
                           {ch.subtitle}
                         </div>

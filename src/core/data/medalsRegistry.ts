@@ -211,8 +211,7 @@ export const MEDALS: MedalDefinition[] = [
     title: 'אשף הפרמקוקינטיקה',
     description: 'חישובי PK/PD ובוסי חישובון שנפתרו',
     thresholds: [5, 15, 30],
-    getValue: (p) =>
-      p.pharmacology1.pkCalcCorrect + (p.pharmacology1.unitStats.pk_pd?.correct ?? 0),
+    getValue: (p) => p.pharmacology1.unitStats.pk_pd?.correct ?? 0,
   },
   {
     id: 'pharm1_antidote_hero',
@@ -233,7 +232,6 @@ export const MEDALS: MedalDefinition[] = [
     description: 'תשובות נכונות ביחידות לב, ל״ד ושומנים',
     thresholds: [15, 40, 80],
     getValue: (p) =>
-      p.pharmacology1.cardioLipidsCorrect +
       (p.pharmacology1.unitStats.htn?.correct ?? 0) +
       (p.pharmacology1.unitStats.chf_diur?.correct ?? 0) +
       (p.pharmacology1.unitStats.arrhythmia?.correct ?? 0) +
@@ -342,12 +340,14 @@ export function detectNewlyUnlockedMedals(
 
 export function computeDynamicPlayerTitle(profile: AchYakarProfile): string {
   const totalTiers = countTotalMedalTiers(profile);
+  const pharmUnitCorrect = Object.values(profile.pharmacology1.unitStats).reduce(
+    (sum, u) => sum + (u?.correct ?? 0),
+    0
+  );
   const totalCases =
     profile.cardiology.totalPatientsCleared +
     profile.cardiology.pharmTotalCorrect +
-    profile.pharmacology1.practiceTotalCorrect +
-    profile.pharmacology1.safetyHoldsCorrect +
-    profile.pharmacology1.causeEffectCorrect;
+    pharmUnitCorrect;
   if (totalTiers >= 24 || totalCases >= 180) return 'אח/ות יקר/ה מוזהב/ת ✨';
   if (totalTiers >= 12 || totalCases >= 80) return 'קלינאי/ת בכיר/ה ⚡';
   if (totalTiers >= 4 || totalCases >= 20) return 'אח/ות במחלקה 🩺';

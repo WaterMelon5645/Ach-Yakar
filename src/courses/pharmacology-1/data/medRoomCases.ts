@@ -4,7 +4,7 @@ import type { MedRoomCase } from '../types';
  * 74 clinically verified Med-Room Shift & End-of-Wave Boss cases across all 8 Pharmacology units.
  * Balanced across:
  *  - 22 `cause_effect` ("מה יקרה עכשיו?")
- *  - 22 `order_safety` (15 HOLD with 3-reason triage + 7 genuine APPROVE orders so students think!)
+ *  - 22 `order_safety` (14 HOLD with 3-reason triage + 8 genuine APPROVE orders so students think!)
  *  - 16 `drawer_pick` ("שליפה מהמגירה" — 4 tactile pharmacy vials)
  *  - 14 Bosses (`8 pk_calc` + `6 antidote_sos`, marked `isBoss: true`)
  */
@@ -511,7 +511,7 @@ export const MED_ROOM_CASES: MedRoomCase[] = [
     },
     isSafeOrder: false,
     holdReasons: [
-      { id: 'r1', title: 'טרטוגני — אסור בהחלט בהריון!', subtitle: 'פגיעה קשה בכליות העובר (Category X/D)' },
+      { id: 'r1', title: 'טרטוגני — אסור בהחלט בהריון!', subtitle: 'פגיעה קשה בכליות העובר (טרטוגני — קטגוריה D)' },
       { id: 'r2', title: 'ל״ד 148/92 נמוך מדי', subtitle: 'זהו דווקא לחץ דם מוגבר' },
       { id: 'r3', title: 'אסור לשלב עם חומצה פולית', subtitle: 'אין אינטראקציה כזו' },
     ],
@@ -606,7 +606,7 @@ export const MED_ROOM_CASES: MedRoomCase[] = [
     orderCard: {
       patientAgeSex: 'בת 76 · גלאוקומה צרת-זווית ידועה',
       drugName: 'Atropine 0.5 mg',
-      doseAndRoute: 'טיפות עיניים / IV לייבוש הפרשות',
+      doseAndRoute: 'IV · לפני פרוצדורה לייבוש הפרשות',
       backgroundMeds: 'טיפות Pilocarpine קבועות',
       vitals: [
         { label: 'ל״ד', value: '132/78' },
@@ -708,7 +708,7 @@ export const MED_ROOM_CASES: MedRoomCase[] = [
     orderCard: {
       patientAgeSex: 'בן 69 · AFib · חוסם β קבוע',
       drugName: 'Verapamil (Ikacor) 120 mg',
-      doseAndRoute: 'PO · בנוסף ל-Metoprolol 100 mg IV',
+      doseAndRoute: 'PO · בנוסף ל-Metoprolol 5 mg IV',
       backgroundMeds: 'Metoprolol IV הוזרק לפני 20 דקות',
       vitals: [
         { label: 'דופק', value: '56 bpm', alert: true },
@@ -1026,7 +1026,7 @@ export const MED_ROOM_CASES: MedRoomCase[] = [
     unitId: 'ans_adren',
     kind: 'drawer_pick',
     badgeText: 'שליפה מהמגירה',
-    headline: 'טכיקרדיה + הלם קרדיוגני חריף באי-ספיקת לב — נדרש אינוטרופ חיובי סלקטיבי ל-β1',
+    headline: 'תפוקת לב ירודה והלם קרדיוגני חריף באי-ספיקת לב — נדרש אינוטרופ חיובי סלקטיבי ל-β1',
     subline: 'איזה בקבוקון תשלפו ממגירת חדר התרופות?',
     choices: [
       { id: 'a', title: 'Dobutamine', subtitle: 'אגוניסט β1 חזק ← מגביר כיווץ הלב' },
@@ -1424,8 +1424,8 @@ export const MED_ROOM_CASES: MedRoomCase[] = [
     subline: 'תרופה א׳: TD50=20, ED50=10. תרופה ב׳: TD50=500, ED50=5. איזו תרופה בטוחה בהרבה?',
     tableHeaders: ['תרופה', 'TD50 / ED50'],
     tableRows: [
-      { col1: 'תרופה א׳', col2: '20 / 10 (TI = 2)' },
-      { col1: 'תרופה ב׳', col2: '500 / 5 (TI = 100)' },
+      { col1: 'תרופה א׳', col2: 'TD50 = 20 · ED50 = 10' },
+      { col1: 'תרופה ב׳', col2: 'TD50 = 500 · ED50 = 5' },
     ],
     choices: [
       { id: 'a', title: 'תרופה ב׳ (TI = 100 — חלון רחב)', subtitle: 'ככל ש-TI גדול יותר, התרופה בטוחה יותר' },
@@ -1450,7 +1450,7 @@ export const MED_ROOM_CASES: MedRoomCase[] = [
     tableHeaders: ['פרמטר', 'ערך'],
     tableRows: [
       { col1: 'זמן מחצית חיים (t½)', col2: '6 שעות' },
-      { col1: 'מספר זמני t½ לניקוי מלא', col2: '4 עד 5 זמני t½' },
+      { col1: 'מטרת פינוי', col2: '94%–97% (פינוי מלא)' },
     ],
     choices: [
       { id: 'a', title: '24 עד 30 שעות', subtitle: '4×6 = 24 שעות · 5×6 = 30 שעות' },
@@ -1471,12 +1471,12 @@ export const MED_ROOM_CASES: MedRoomCase[] = [
     isBoss: true,
     badgeText: 'בוס חישוב PK',
     headline: 'הבחנה בין סדר ראשון (First-Order) לסדר אפס (Zero-Order)',
-    subline: 'תרופה יורדת ב-10 מ״ג/ל׳ בכל שעה קבועה: 80 ← 70 ← 60 ← 50. איזו קינטיקה זו?',
+    subline: 'תרופה יורדת ב-10 מ״ג/ל׳ בכל שעה קבועה: מ-80 ל-70 ל-60 ל-50. איזו קינטיקה זו?',
     tableHeaders: ['שעה', 'ריכוז בדם'],
     tableRows: [
-      { col1: 'שעה 0 ← 1', col2: '80 ← 70 mg/L (-10)' },
-      { col1: 'שעה 1 ← 2', col2: '70 ← 60 mg/L (-10)' },
-      { col1: 'שעה 2 ← 3', col2: '60 ← 50 mg/L (-10)' },
+      { col1: 'שעה 0 עד 1', col2: 'מ-80 ל-70 mg/L (-10)' },
+      { col1: 'שעה 1 עד 2', col2: 'מ-70 ל-60 mg/L (-10)' },
+      { col1: 'שעה 2 עד 3', col2: 'מ-60 ל-50 mg/L (-10)' },
     ],
     choices: [
       { id: 'a', title: 'סדר אפס (Zero-Order — כמות קבועה)', subtitle: 'אנזימים רוויים · אלכוהול, פניטואין, אספירין גבוה' },
@@ -1585,7 +1585,7 @@ export const MED_ROOM_CASES: MedRoomCase[] = [
       { label: 'Digoxin', value: '4.2 ng/ml', alert: true },
     ],
     choices: [
-      { id: 'a', title: 'Digibind (Digoxin Immune Fab)', subtitle: 'נוגדנים חד-שבטיים הלוכדים דיגוקסין תוך דקות' },
+      { id: 'a', title: 'Digibind (Digoxin Immune Fab)', subtitle: 'מקטעי נוגדנים (Fab) הלוכדים דיגוקסין תוך דקות' },
       { id: 'b', title: 'Vitamin K1 IV', subtitle: 'אנטידוט לוורפרין בלבד' },
       { id: 'c', title: 'Pralidoxime (2-PAM)', subtitle: 'לזרחנים אורגניים בלבד' },
       { id: 'd', title: 'Furosemide 80 mg IV', subtitle: 'לא מפנה דיגוקסין במהירות חירום' },

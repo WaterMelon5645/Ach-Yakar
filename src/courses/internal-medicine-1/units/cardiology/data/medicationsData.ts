@@ -16,7 +16,7 @@ export const PHARM_CATEGORIES: PharmCategoryTab[] = [
 ];
 
 /**
- * 38 clinically rigorous Hebrew cardiology pharmacology scenarios
+ * 39 clinically rigorous Hebrew cardiology pharmacology scenarios
  * covering all 29 required drug classes, mechanisms, clinical rationales, and nursing safety alerts.
  * Strictly avoids raw `<` / `>` symbols in Hebrew RTL strings.
  */
@@ -88,7 +88,7 @@ export const MEDICATION_QUESTIONS: PharmQuestion[] = [
       { label: 'כאב', value: '6/10' },
     ],
     options: [
-      { id: 'a', title: 'מנה נוספת כל 5 דק׳ עד 3 מנות — ואם לא עובר להזמין מד״א', subtitle: 'Nitroglycerin SL / Isosorbide (Cordil / Isoket)' },
+      { id: 'a', title: 'מנה נוספת כל 5 דק׳ (עד 3 מנות) — ואם אין הקלה/החמרה 5 דק׳ אחרי הראשונה מזעיקים מד״א', subtitle: 'Nitroglycerin SL / Isosorbide (Cordil / Isoket)' },
       { id: 'b', title: 'לקחת 3 טבליות בבת אחת כדי להרחיב כליליים מהר', subtitle: 'מינון העמסה מיידי' },
       { id: 'c', title: 'להמתין שעה ורק אז לקחת מנה שנייה', subtitle: 'השהייה למניעת כאב ראש' },
       { id: 'd', title: 'להחליף מיד לאדנוזין פומי', subtitle: 'חסימת AV Node' },
@@ -519,7 +519,7 @@ export const MEDICATION_QUESTIONS: PharmQuestion[] = [
     clinicalLogic:
       'באי ספיקת לב סופנית/הלם לבבי האיברים החיוניים (כליות, מוח) אינם מקבלים דם; אינוטרופים IV משמשים גשר לייצוב הפרפוזיה.',
     nursingFocus:
-      'ניטור מוניטור אק״ג רציף (סיכון מוגבר לטכיאריתמיות ו-VT!), ל״ד רציף ותפוקת שתן; לתת דרך וריד מרכזי/פרוקסימלי יציב.',
+      'ניטור מוניטור אק״ג רציף (סיכון מוגבר לטכיאריתמיות ו-VT!), ל״ד רציף ותפוקת שתן; אינוטרופים מרחיבי כלי דם (Milrinone/Dobutamine) עלולים להוריד ל״ד ולדרוש תמיכת נוראדרנלין; לתת דרך וריד מרכזי/פרוקסימלי יציב.',
   },
 
   // =========================================================================
@@ -1037,7 +1037,7 @@ export const MEDICATION_QUESTIONS: PharmQuestion[] = [
       { id: 'd', title: 'נותנים Thrombolysis ב-NSTEMI רק לאחר 24 שעות', subtitle: 'טיפול פיברינוליטי מושהה' },
     ],
     correctOptionId: 'a',
-    shortSummary: 'Thrombolysis היא ל-STEMI בלבד (יעיל ב-4 השעות הראשונות) — אסורה ב-NSTEMI בגלל נזק ודימום!',
+    shortSummary: 'Thrombolysis היא ל-STEMI בלבד (עד 12 שעות מתחילת הכאב, ויעיל במיוחד ב-3–4 השעות הראשונות) — אסורה ב-NSTEMI בגלל נזק ודימום!',
     mechanism:
       'ב-NSTEMI הקריש עשיר בטסיות וחוסם חלקית בלבד, בניגוד לקריש פיברין חוסם-מלא ב-STEMI — ממיס קרישים לא עוזר ומעלה דימומים ותמותה.',
     clinicalLogic:

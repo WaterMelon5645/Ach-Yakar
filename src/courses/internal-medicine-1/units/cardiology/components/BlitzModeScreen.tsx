@@ -265,6 +265,10 @@ export const BlitzModeScreen: React.FC<BlitzModeScreenProps> = ({
     soundEngine.setFlatlineActive(shouldFlatline);
   }, [phase, shockingSinus, patient?.rhythmId]);
 
+  // Keep latest patient in a ref so HR updates never tear down the 60fps loop
+  const patientRef = useRef(patient);
+  patientRef.current = patient;
+
   // Main 60fps Blitz countdown + ECG scroll loop
   useEffect(() => {
     if (phase !== 'playing') return;
@@ -278,25 +282,26 @@ export const BlitzModeScreen: React.FC<BlitzModeScreenProps> = ({
       if (finishedRef.current) return;
 
       // Advance ECG trace time continuously
-      if (patient) {
-        const prevT = ecgTimesRef.current.get(patient.uid) ?? 5.2;
+      const activePt = patientRef.current;
+      if (activePt) {
+        const prevT = ecgTimesRef.current.get(activePt.uid) ?? 5.2;
         const nextT = prevT + dt;
-        ecgTimesRef.current.set(patient.uid, nextT);
+        ecgTimesRef.current.set(activePt.uid, nextT);
 
         hrSyncRef.current += dt;
         if (hrSyncRef.current >= 1.5 && streamRef.current) {
           hrSyncRef.current = 0;
           const liveHr = streamRef.current.getInstantHr(nextT);
           setPatient((curr) =>
-            curr && curr.uid === patient.uid && curr.displayHr !== liveHr
+            curr && curr.uid === activePt.uid && curr.displayHr !== liveHr
               ? { ...curr, displayHr: liveHr }
               : curr
           );
         }
       }
 
-      // Countdown timer (briefly pauses during VF/VT defib animation so shock feels fair)
-      if (!shockingSinus) {
+      // Countdown timer (pauses cleanly during VF/VT shock & brief reveal lockouts)
+      if (!shockingSinus && !lockedRef.current) {
         const nextTime = Math.max(0, timeLeftRef.current - dt);
         timeLeftRef.current = nextTime;
         setTimeLeft(nextTime);
@@ -311,7 +316,7 @@ export const BlitzModeScreen: React.FC<BlitzModeScreenProps> = ({
 
     rafId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafId);
-  }, [phase, patient, shockingSinus, finishBlitz]);
+  }, [phase, patient?.uid, shockingSinus, finishBlitz]);
 
   const handleRWaveTrigger = useCallback(() => {
     if (!patient || phase !== 'playing') return;
@@ -463,7 +468,7 @@ export const BlitzModeScreen: React.FC<BlitzModeScreenProps> = ({
     const handleShareBlitz = () => {
       const shareUrl = `${window.location.origin}${window.location.pathname}`;
       const text = [
-        `⚡ בזק 60 שניות | מלך האק״ג`,
+        `⚡ בזק 60 שניות | אח יקר · פנימית`,
         `🏆 ${summary.score.toLocaleString('en-US')} נק׳ | ${summary.cleared} מקצבים בדקה | דיוק ${accPct}% | רצף שיא: ${summary.maxStreak} 🔥`,
         `חושבים שתספיקו יותר מקצבים ממני ב-60 שניות?`,
         shareUrl,

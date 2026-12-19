@@ -156,9 +156,6 @@ const FlashcardLiveEcg: React.FC<{
     };
 
     render(performance.now());
-    if (active) {
-      rafId = requestAnimationFrame(render);
-    }
     return () => {
       if (rafId) cancelAnimationFrame(rafId);
     };
@@ -274,7 +271,7 @@ export const FlashcardsModeScreen: React.FC<FlashcardsModeScreenProps> = ({
     }
   };
 
-  const handlePointerUp = () => {
+  const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
     const st = pointerStartRef.current;
     if (!st.active) return;
     st.active = false;
@@ -286,7 +283,7 @@ export const FlashcardsModeScreen: React.FC<FlashcardsModeScreenProps> = ({
       } else {
         setDragX(0);
       }
-    } else {
+    } else if (Math.abs(e.clientX - st.x) < 10 && Math.abs(e.clientY - st.y) < 10) {
       setIsFlipped((v) => !v);
       hapticsEngine.vibrateCarouselSnap();
     }
@@ -481,11 +478,17 @@ export const FlashcardsModeScreen: React.FC<FlashcardsModeScreenProps> = ({
                   {deckTab === 'ecg' && currentEcgId ? (
                     (() => {
                       const def = RHYTHMS[currentEcgId];
+                      const midHr = def.isCardiacArrest ? 0 : Math.round((def.hrMin + def.hrMax) / 2);
+                      const exactHr = new PatientEcgStream(
+                        currentEcgId,
+                        midHr,
+                        currentEcgId.length * 913 + 77
+                      ).getInitialDisplayHr();
                       const sampleHr = def.isCardiacArrest
                         ? def.id === 'ASYSTOLE'
                           ? '0'
                           : '---'
-                        : String(Math.round((def.hrMin + def.hrMax) / 2));
+                        : String(exactHr);
                       const sampleSpo2 = def.isCardiacArrest ? '--' : `${def.spo2Max}%`;
                       return (
                         <>

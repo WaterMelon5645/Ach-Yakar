@@ -667,7 +667,7 @@ export function getWeakRhythms(
 export function getWeakCardioPharmQuestionIds(stats: CardiologyStats): string[] {
   const items: { id: string; weight: number }[] = [];
   for (const [id, entry] of Object.entries(stats.pharmQuestionStats)) {
-    if (!entry || entry.wrong <= 0) continue;
+    if (!entry || entry.wrong <= 0 || entry.correct >= entry.wrong * 2) continue;
     const total = entry.correct + entry.wrong;
     const errRate = entry.wrong / Math.max(1, total);
     items.push({ id, weight: errRate * 100 + Math.min(entry.wrong, 8) * 4 });
@@ -726,7 +726,13 @@ export function recordPharm1MedRoomStep(params: {
       uEntry.correct += 1;
       if (params.currentStreak > s.bestStreak) s.bestStreak = params.currentStreak;
       if (params.roundKind === 'order_safety' && params.wasHoldOrder) s.safetyHoldsCorrect += 1;
-      if (params.roundKind === 'cause_effect') s.causeEffectCorrect += 1;
+      if (
+        params.roundKind === 'cause_effect' &&
+        params.unitId !== 'ans_chol' &&
+        params.unitId !== 'ans_adren'
+      ) {
+        s.causeEffectCorrect += 1;
+      }
       if (params.roundKind === 'pk_calc') s.pkCalcCorrect += 1;
       if (params.roundKind === 'antidote_sos') s.antidoteBossesWon += 1;
       if (
@@ -804,23 +810,78 @@ export function recordPharm1BlitzResult(score: number, cleared: number) {
   return { profile: res.profile, isNewBest, bankBonus, newlyUnlockedMedals: res.newlyUnlockedMedals };
 }
 
-export function recordPharm1ExamSimulation(gradePct: number) {
+export function recordPharm1ExamSimulation(gradePct: number, answeredCount = 50) {
   const safeGrade = Math.max(0, Math.min(100, Math.round(gradePct)));
-  const bankBonus = safeGrade >= 60 ? Math.min(80, Math.round(safeGrade * 0.7)) : 15;
+  const bankBonus =
+    answeredCount < 20
+      ? 0
+      : safeGrade >= 60
+        ? Math.min(80, Math.round(safeGrade * 0.7))
+        : 15;
   const res = updatePlayerProfile((p) => {
     p.pharmacology1.examSimsCompleted += 1;
     if (safeGrade > p.pharmacology1.bestExamSimScore) {
       p.pharmacology1.bestExamSimScore = safeGrade;
     }
-    p.bankCoins = Math.min(999999, p.bankCoins + bankBonus);
+    if (bankBonus > 0) {
+      p.bankCoins = Math.min(999999, p.bankCoins + bankBonus);
+    }
   });
+  return { ...res, bankBonus };
+}
+
+export function recordPharm1ExamSimulationBatch(params: {
+  attempts: {
+    questionId: string;
+    unitId: Pharm1UnitId;
+    isCorrect: boolean;
+    isPkCalc?: boolean;
+  }[];
+  gradePct: number;
+  answeredCount: number;
+}) {
+  const safeGrade = Math.max(0, Math.min(100, Math.round(params.gradePct)));
+  const bankBonus =
+    params.answeredCount < 20
+      ? 0
+      : safeGrade >= 60
+        ? Math.min(80, Math.round(safeGrade * 0.7))
+        : 15;
+
+  const res = updatePlayerProfile((p) => {
+    const s = p.pharmacology1;
+    for (const att of params.attempts) {
+      s.practiceTotalAnswered += 1;
+      const uEntry = s.unitStats[att.unitId] ?? { correct: 0, wrong: 0 };
+      const qEntry = s.questionStats[att.questionId] ?? { correct: 0, wrong: 0 };
+      if (att.isCorrect) {
+        s.practiceTotalCorrect += 1;
+        uEntry.correct += 1;
+        qEntry.correct += 1;
+        if (att.isPkCalc) s.pkCalcCorrect += 1;
+      } else {
+        uEntry.wrong += 1;
+        qEntry.wrong += 1;
+      }
+      s.unitStats[att.unitId] = uEntry;
+      s.questionStats[att.questionId] = qEntry;
+    }
+    s.examSimsCompleted += 1;
+    if (safeGrade > s.bestExamSimScore) {
+      s.bestExamSimScore = safeGrade;
+    }
+    if (bankBonus > 0) {
+      p.bankCoins = Math.min(999999, p.bankCoins + bankBonus);
+    }
+  });
+
   return { ...res, bankBonus };
 }
 
 export function getWeakPharm1QuestionIds(stats: Pharmacology1Stats): string[] {
   const items: { id: string; weight: number }[] = [];
   for (const [id, entry] of Object.entries(stats.questionStats)) {
-    if (!entry || entry.wrong <= 0) continue;
+    if (!entry || entry.wrong <= 0 || entry.correct >= entry.wrong * 2) continue;
     const total = entry.correct + entry.wrong;
     const errRate = entry.wrong / Math.max(1, total);
     items.push({ id, weight: errRate * 100 + Math.min(entry.wrong, 8) * 4 });

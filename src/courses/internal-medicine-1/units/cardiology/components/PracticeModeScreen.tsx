@@ -363,7 +363,7 @@ export const PracticeModeScreen: React.FC<PracticeModeScreenProps> = ({
                       : patient.displayHr}
                 </span>
                 <span className="text-sky-400">
-                  SpO₂ {patient.rhythmId === 'ASYSTOLE' ? '--' : `${patient.spo2}%`}
+                  SpO₂ {RHYTHMS[patient.rhythmId].isCardiacArrest ? '--' : `${patient.spo2}%`}
                 </span>
               </div>
             </section>

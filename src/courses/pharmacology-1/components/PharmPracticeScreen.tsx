@@ -25,7 +25,7 @@ import { hapticsEngine } from '../../../core/engine/haptics';
 import { soundEngine } from '../../../core/engine/sound';
 import {
   getWeakPharm1QuestionIds,
-  recordPharm1ExamSimulation,
+  recordPharm1ExamSimulationBatch,
   recordPharm1PracticeAttempt,
 } from '../../../core/services/playerProfile';
 import type {
@@ -39,6 +39,7 @@ import type { PharmExamOption, PharmExamQuestion } from '../types';
 
 interface PharmPracticeScreenProps {
   profile: AchYakarProfile;
+  initialUnitFilter?: Pharm1UnitId;
   onProfileUpdated: (profile: AchYakarProfile) => void;
   onExit: () => void;
 }
@@ -87,18 +88,28 @@ function formatClock(sec: number): string {
   return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
 }
 
+function buildOptionsOrderMap(qs: PharmExamQuestion[]): Record<string, PharmExamOption[]> {
+  const map: Record<string, PharmExamOption[]> = {};
+  for (const q of qs) {
+    map[q.id] = shuffleArray([...q.options]);
+  }
+  return map;
+}
+
 export const PharmPracticeScreen: React.FC<PharmPracticeScreenProps> = ({
   profile,
+  initialUnitFilter,
   onProfileUpdated,
   onExit,
 }) => {
   const [mode, setMode] = useState<SessionMode>('setup');
-  const [filter, setFilter] = useState<PracticeFilter>('all');
+  const [filter, setFilter] = useState<PracticeFilter>(() => initialUnitFilter ?? 'all');
   const [practiceLength, setPracticeLength] = useState<'set10' | 'endless'>('set10');
   const [examTimed, setExamTimed] = useState(true);
 
   // Active session state
   const [questions, setQuestions] = useState<PharmExamQuestion[]>([]);
+  const [optionsOrderMap, setOptionsOrderMap] = useState<Record<string, PharmExamOption[]>>({});
   const [qIndex, setQIndex] = useState(0);
   const [practiceSelectedId, setPracticeSelectedId] = useState<'a' | 'b' | 'c' | 'd' | null>(null);
   const [practiceStreak, setPracticeStreak] = useState(0);
@@ -109,9 +120,11 @@ export const PharmPracticeScreen: React.FC<PharmPracticeScreenProps> = ({
   const [examAnswers, setExamAnswers] = useState<Record<string, 'a' | 'b' | 'c' | 'd'>>({});
   const [examSecondsLeft, setExamSecondsLeft] = useState(60 * 60);
   const [jumpGridOpen, setJumpGridOpen] = useState(false);
+  const [confirmSubmitOpen, setConfirmSubmitOpen] = useState(false);
   const [examBankBonus, setExamBankBonus] = useState(0);
   const [showOnlyMistakes, setShowOnlyMistakes] = useState(true);
   const [expandedReviewId, setExpandedReviewId] = useState<string | null>(null);
+  const examSubmittedRef = useRef(false);
 
   // Medal unlock toast
   const [medalToast, setMedalToast] = useState<MedalUnlockEvent | null>(null);
@@ -135,11 +148,11 @@ export const PharmPracticeScreen: React.FC<PharmPracticeScreenProps> = ({
 
   const currentQuestion = questions[qIndex];
 
-  // Shuffle answer order deterministically per question index inside a session
+  // Stable shuffled answer order per question for the duration of the session
   const shuffledOptions = useMemo<PharmExamOption[]>(() => {
     if (!currentQuestion) return [];
-    return shuffleArray([...currentQuestion.options]);
-  }, [currentQuestion]);
+    return optionsOrderMap[currentQuestion.id] ?? [...currentQuestion.options];
+  }, [currentQuestion, optionsOrderMap]);
 
   const triggerMedalToast = useCallback((unlocked: MedalUnlockEvent[]) => {
     if (unlocked.length === 0) return;
@@ -157,24 +170,32 @@ export const PharmPracticeScreen: React.FC<PharmPracticeScreenProps> = ({
     };
   }, []);
 
-  // Exam timer countdown
+  // Atomic Exam Simulator submit with double-submit guard & combined medal detection
   const submitExamSim = useCallback(
     (finalQuestions: PharmExamQuestion[], answersMap: Record<string, 'a' | 'b' | 'c' | 'd'>) => {
+      if (examSubmittedRef.current) return;
+      examSubmittedRef.current = true;
+
       let correct = 0;
-      for (const q of finalQuestions) {
+      const attempts = finalQuestions.map((q) => {
         const chosen = answersMap[q.id];
         const isRight = chosen === q.correctId;
         if (isRight) correct += 1;
-        recordPharm1PracticeAttempt({
+        return {
           questionId: q.id,
           unitId: q.unitId,
           isCorrect: isRight,
-          currentStreak: 0,
           isPkCalc: q.isPkCalc,
-        });
-      }
+        };
+      });
+
+      const answered = Object.keys(answersMap).length;
       const gradePct = Math.round((correct / Math.max(1, finalQuestions.length)) * 100);
-      const res = recordPharm1ExamSimulation(gradePct);
+      const res = recordPharm1ExamSimulationBatch({
+        attempts,
+        gradePct,
+        answeredCount: answered,
+      });
       onProfileUpdated(res.profile);
       setExamBankBonus(res.bankBonus);
       triggerMedalToast(res.newlyUnlockedMedals);
@@ -185,6 +206,7 @@ export const PharmPracticeScreen: React.FC<PharmPracticeScreenProps> = ({
         soundEngine.playError(false);
       }
       setJumpGridOpen(false);
+      setConfirmSubmitOpen(false);
       setMode('exam_report');
     },
     [onProfileUpdated, triggerMedalToast]
@@ -215,6 +237,7 @@ export const PharmPracticeScreen: React.FC<PharmPracticeScreenProps> = ({
     const shuffled = shuffleArray(pool);
     const chosen = practiceLength === 'set10' ? shuffled.slice(0, Math.min(10, shuffled.length)) : shuffled;
     setQuestions(chosen);
+    setOptionsOrderMap(buildOptionsOrderMap(chosen));
     setQIndex(0);
     setPracticeSelectedId(null);
     setPracticeStreak(0);
@@ -224,12 +247,15 @@ export const PharmPracticeScreen: React.FC<PharmPracticeScreenProps> = ({
   };
 
   const handleStartExamSim = () => {
+    examSubmittedRef.current = false;
     const exam50 = buildWeighted50Exam();
     setQuestions(exam50);
+    setOptionsOrderMap(buildOptionsOrderMap(exam50));
     setQIndex(0);
     setExamAnswers({});
     setExamSecondsLeft(60 * 60);
     setJumpGridOpen(false);
+    setConfirmSubmitOpen(false);
     setExpandedReviewId(null);
     setShowOnlyMistakes(true);
     setMode('exam_sim');
@@ -266,7 +292,9 @@ export const PharmPracticeScreen: React.FC<PharmPracticeScreenProps> = ({
     if (qIndex + 1 >= questions.length) {
       if (practiceLength === 'endless') {
         const pool = filteredPool.length > 0 ? filteredPool : PHARM_EXAM_QUESTIONS;
-        setQuestions(shuffleArray(pool));
+        const reshuffled = shuffleArray(pool);
+        setQuestions(reshuffled);
+        setOptionsOrderMap(buildOptionsOrderMap(reshuffled));
         setQIndex(0);
         setPracticeSelectedId(null);
       } else {
@@ -496,7 +524,16 @@ export const PharmPracticeScreen: React.FC<PharmPracticeScreenProps> = ({
   if (mode === 'practice_done') {
     const pct = Math.round((practiceCorrect / Math.max(1, practiceTotal)) * 100);
     return (
-      <main className="flex-1 min-h-0 flex flex-col bg-gradient-to-b from-[#1a1333] via-[#121129] to-[#0b0d1f] text-slate-100 p-4 overflow-y-auto no-scrollbar">
+      <main className="relative flex-1 min-h-0 flex flex-col bg-gradient-to-b from-[#1a1333] via-[#121129] to-[#0b0d1f] text-slate-100 p-4 overflow-y-auto no-scrollbar">
+        {medalToast && (
+          <div className="absolute top-4 inset-x-4 z-40 rounded-2xl bg-gradient-to-l from-amber-500/95 via-yellow-400/95 to-amber-300/95 text-slate-950 p-2.5 shadow-2xl border border-white/60 flex items-center gap-2.5">
+            <MetallicMedal tier={medalToast.tier} emoji={medalToast.emoji} size={32} />
+            <div className="min-w-0">
+              <div className="text-[10px] font-black opacity-80">מדליה חדשה נפתחה!</div>
+              <div className="text-[12.5px] font-black truncate">{medalToast.title}</div>
+            </div>
+          </div>
+        )}
         <div className="my-auto space-y-4">
           <section className="rounded-[26px] border border-sky-400/40 bg-gradient-to-br from-[#221c4a] to-[#13122b] p-5 text-center space-y-3 shadow-2xl">
             <div className="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-sky-400 to-indigo-500 flex items-center justify-center shadow-lg">
@@ -554,7 +591,16 @@ export const PharmPracticeScreen: React.FC<PharmPracticeScreenProps> = ({
       : questions;
 
     return (
-      <main className="flex-1 min-h-0 flex flex-col bg-gradient-to-b from-[#1a1333] via-[#121129] to-[#0b0d1f] text-slate-100 overflow-y-auto no-scrollbar p-4 space-y-3.5">
+      <main className="relative flex-1 min-h-0 flex flex-col bg-gradient-to-b from-[#1a1333] via-[#121129] to-[#0b0d1f] text-slate-100 overflow-y-auto no-scrollbar p-4 space-y-3.5">
+        {medalToast && (
+          <div className="sticky top-0 z-40 rounded-2xl bg-gradient-to-l from-amber-500/95 via-yellow-400/95 to-amber-300/95 text-slate-950 p-2.5 shadow-2xl border border-white/60 flex items-center gap-2.5">
+            <MetallicMedal tier={medalToast.tier} emoji={medalToast.emoji} size={32} />
+            <div className="min-w-0">
+              <div className="text-[10px] font-black opacity-80">מדליה חדשה נפתחה!</div>
+              <div className="text-[12.5px] font-black truncate">{medalToast.title}</div>
+            </div>
+          </div>
+        )}
         {/* Grade Hero Card */}
         <section
           className={`rounded-[26px] border p-4 text-center space-y-2.5 shadow-2xl ${
@@ -977,7 +1023,13 @@ export const PharmPracticeScreen: React.FC<PharmPracticeScreenProps> = ({
 
             <button
               type="button"
-              onClick={() => submitExamSim(questions, examAnswers)}
+              onClick={() => {
+                if (answeredCount < questions.length) {
+                  setConfirmSubmitOpen(true);
+                } else {
+                  submitExamSim(questions, examAnswers);
+                }
+              }}
               className="flex-1 py-2.5 rounded-xl bg-gradient-to-l from-amber-400 to-orange-400 text-slate-950 font-black text-[12.5px] shadow-md active:scale-95"
             >
               הגש מבחן ({answeredCount}/{questions.length})
@@ -1006,6 +1058,43 @@ export const PharmPracticeScreen: React.FC<PharmPracticeScreenProps> = ({
           </button>
         )}
       </footer>
+
+      {/* Partial-Exam Confirmation Dialog */}
+      {isExam && confirmSubmitOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => setConfirmSubmitOpen(false)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-sm rounded-[24px] bg-[#1b153a] border border-amber-300/45 p-4 space-y-3 shadow-2xl text-right"
+          >
+            <div className="text-[15px] font-black text-white">להגיש מבחן חלקי?</div>
+            <p className="text-[12px] font-semibold text-slate-300 leading-relaxed">
+              ענית על <span className="font-mono-num font-black text-amber-200">{answeredCount}</span>{' '}
+              מתוך <span className="font-mono-num font-black text-white">{questions.length}</span>{' '}
+              שאלות. שאלות שלא נענו ייספרו כשגויות
+              {answeredCount < 20 ? ' (מטבעות בונוס מוענקים החל מ-20 שאלות שנענו)' : ''}.
+            </p>
+            <div className="grid grid-cols-2 gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => setConfirmSubmitOpen(false)}
+                className="py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-[12.5px] font-black text-white"
+              >
+                המשך לפתור
+              </button>
+              <button
+                type="button"
+                onClick={() => submitExamSim(questions, examAnswers)}
+                className="py-2.5 rounded-xl bg-gradient-to-l from-amber-400 to-orange-400 text-slate-950 text-[12.5px] font-black"
+              >
+                הגש בכל זאת
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* 50-Question Exam Navigator Drawer */}
       {isExam && jumpGridOpen && (

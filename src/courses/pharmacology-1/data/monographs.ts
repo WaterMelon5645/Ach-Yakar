@@ -1,7 +1,7 @@
 import type { DrugMonograph } from '../types';
 
 /**
- * 58 Clinically Verified Drug Monographs covering all official drugs from Lectures 1–10.
+ * 65 Clinically Verified Drug Monographs covering all official drugs from Lectures 1–10.
  * - Crossed brand names from Lecture 7 fixed to true clinical mappings (Valsartan=Diovan, Candesartan=Atacand, Losartan=Ocsaar; Captopril=Capoten, Cilazapril=Inhibace/Vascase, Enalapril=Vasopril/Convertin).
  * - Student-table errors fixed (Organophosphates=irreversible AChE inhibitor; Tyramine=sympathetic crisis; ARBs=no bradykinin cough; Class I=Phase 0 depolarization).
  * - Zero raw `<` / `>` / `**` in Hebrew strings.
@@ -19,7 +19,7 @@ export const DRUG_MONOGRAPHS: DrugMonograph[] = [
     adverseEffects: 'נסבל היטב במינון תקין; במינון יתר רעילות כבדית קשה עד אי-ספיקת כבד חריפה.',
     contraindications: 'מחלת כבד קשה (במתן IV ב-Child-Pugh C); זהירות בצריכת אלכוהול כרונית (עד 2 גרם ליממה).',
     nursingFocus: 'אזהרת Black Box: מינון מרבי יומי 4,000 מ״ג כולל כל תכשירי ה-OTC והמשולבים; זמן מחצית חיים 2–3 שעות (פינוי ב-4 עד 5 זמני מחצית חיים = 8–15 שעות).',
-    lecturerNote: 'דוגמה קלאסית לחלון תרפויטי רחב (TI = 8; 325–4,000 מ״ג ליום).',
+    lecturerNote: 'דוגמה קלאסית לחלון תרפויטי רחב (TI = 8 לפי המצגת; טווח מינון טיפולי 325–4,000 מ״ג ליממה).',
     searchTags: 'אקמול דקסמול כבד חום כאב',
   },
   {
@@ -32,7 +32,7 @@ export const DRUG_MONOGRAPHS: DrugMonograph[] = [
     indications: 'מניעה ראשונית ושניונית של אירועים טרומבוטיים (75–100 מ״ג ליום), ACS/MI.',
     adverseEffects: 'גירוי ודימום מדרכי העיכול, הארכת זמן דימום.',
     contraindications: 'דימום פעיל, רגישות לאספירין, כיב פפטי פעיל.',
-    nursingFocus: 'טבליות בציפוי אנטרי (Enteric Coated) — אסור לכתוש או ללעוס (כדי להגן על הקיבה). יש לבדוק הפסקה 7–10 ימים לפני ניתוח מתוכנן.',
+    nursingFocus: 'טבליות בציפוי אנטרי (Enteric Coated) — אסור לכתוש או ללעוס (בטיפול שגרתי, כדי להגן על הקיבה; בחירום ב-MI תיתכן הנחיית לעיסה). יש לבדוק הפסקה 7–10 ימים לפני ניתוח מתוכנן.',
     searchTags: 'אספירין מיקרופירין קרטיה טסיות כתישה',
   },
   {
@@ -288,7 +288,7 @@ export const DRUG_MONOGRAPHS: DrugMonograph[] = [
     id: 'mono_succinylcholine',
     unitId: 'ans_chol',
     genericName: 'Succinylcholine (SCh)',
-    brandNames: 'Suxamethonium',
+    brandNames: 'Suxamethonium (Lysthenon, Anectine)',
     drugClass: 'משתק שרירים דה-פולריזטורי (אגוניסט Nm)',
     mechanism: 'אגוניסט לקולטן Nm שאינו מתפרק מהר ע״י AChE ← דה-פולריזציה ממושכת (גורמת לפסיקולציות) ← אינאקטיבציה של תעלות Na⁺ ← שיתוק רפוי.',
     indications: 'אינטובציה מהירה (RSI) ושיתוק שרירים קצר להליכים דחופים.',
@@ -320,7 +320,7 @@ export const DRUG_MONOGRAPHS: DrugMonograph[] = [
     drugClass: 'אגוניסט אדרנרגי ישיר לא-סלקטיבי (קטכולאמין)',
     mechanism: 'מפעיל α1, α2, β1, β2: כיווץ כלי דם והעלאת ל״ד (α1), חיזוק דופק וכיווץ (β1), הרחבת סימפונות וייצוב תאי מאסט (β2).',
     indications: 'תרופת בחירה לשוק אנפילקטי (IM), החייאה ודום לב (IV), תת-ל״ד, עצירת דימום מקומית, שילוב בהרדמה מקומית.',
-    adverseEffects: 'טכיקרדיה, הפרעות קצב, יתר ל״ד, רעד, חרדה, היפרגליצמיה, סיכון לדימום מוחי ובצקת ריאות.',
+    adverseEffects: 'טכיקרדיה, הפרעות קצב, יתר ל״ד, רעד, חרדה, היפרגליקמיה, סיכון לדימום מוחי ובצקת ריאות.',
     contraindications: 'אין התוויות נגד במצבי חירום מצילי חיים (אנפילקסיס / דום לב).',
     nursingFocus: 'לא ניתן PO (מתפרק ב-FPE), לא חוצה BBB, משך קצר. באפיפן מוזרק IM לירך החיצונית.',
     searchTags: 'אדרנלין אפינפרין אפיפן אנפילקסיס החייאה',
@@ -407,7 +407,7 @@ export const DRUG_MONOGRAPHS: DrugMonograph[] = [
     id: 'mono_salbutamol',
     unitId: 'ans_adren',
     genericName: 'Salbutamol / Formoterol',
-    brandNames: 'Ventolin (SABA)',
+    brandNames: 'Ventolin (SABA) / Oxis, Foradil (LABA)',
     drugClass: 'אגוניסט β2 סלקטיבי',
     mechanism: 'מפעיל קולטני β2 בשריר החלק של הסימפונות ← הרפיית דרכי נשימה (ברונכודילטציה).',
     indications: 'התקף אסתמה חריף וטיפול בברונכוספזם (אינהלציה/משאף).',
@@ -435,7 +435,7 @@ export const DRUG_MONOGRAPHS: DrugMonograph[] = [
     unitId: 'ans_adren',
     genericName: 'Methylphenidate',
     brandNames: 'Ritalin',
-    drugClass: 'סימפתומימטי עקיף (משפחת האמפיטמינים — מעכב NET/DAT)',
+    drugClass: 'סימפתומימטי עקיף (מעורר CNS דמוי-אמפטמין — מעכב NET/DAT)',
     mechanism: 'חודר CNS, מעכב Reuptake ומגביר נוכחות דופמין ונוראפינפרין בסינפסה ← שיפור קשב וריכוז וערנות.',
     indications: 'הפרעות קשב וריכוז (ADHD בילדים מעל גיל 6) ונרקולפסיה.',
     adverseEffects: 'דיכוי תיאבון וירידה במשקל, עיכוב גדילה בילדים, הפרעות שינה, עצבנות, טכיקרדיה, טיקים.',
@@ -482,7 +482,7 @@ export const DRUG_MONOGRAPHS: DrugMonograph[] = [
     adverseEffects: 'תת-ל״ד, היפרקלמיה, עליית קריאטינין — אך ללא שיעול יבש וכמעט ללא אנגיואדמה.',
     contraindications: 'הריון, היצרות דו-צדדית של עורקי הכליה, איסור שילוב עם ACEI.',
     nursingFocus: 'שמות מסחריים מתוקנים (הרצאה 5): Losartan=Ocsaar, Valsartan=Diovan, Candesartan=Atacand. ניטור K⁺ ותפקוד כלייתי.',
-    searchTags: 'לוסרטן ולסרטן קנדסרטן אוקסר דיובן אטקנד',
+    searchTags: 'לוסרטן ולסרטן קנדסרטן אוקסר דיובן דיובאן אטקנד',
   },
   {
     id: 'mono_dhp_ccb',
@@ -514,13 +514,13 @@ export const DRUG_MONOGRAPHS: DrugMonograph[] = [
     id: 'mono_cardioselective_bb',
     unitId: 'htn',
     genericName: 'Metoprolol / Bisoprolol / Atenolol',
-    brandNames: 'Lopressor, Neobloc, Betaloc / Cardiloc, Concor / Normiten',
+    brandNames: 'Lopressor, Neobloc (קצר), Betaloc ZOK (שחרור מושהה) / Cardiloc, Concor / Normiten',
     drugClass: 'חוסמי בטא קרדיוסלקטיביים (β1) — Class II',
     mechanism: 'חסימת β1 בלב ובכליות ← כרונוטרופי שלילי (האטת SA/AV והארכת PR), אינוטרופי שלילי, עיכוב הפרשת רנין ומניעת Remodeling.',
     indications: 'אי-ספיקת לב יציבה (Metoprolol, Bisoprolol), תעוקה יציבה, פוסט-MI, Rate Control ב-AF; אינם קו ראשון ל-HTN בלבד.',
     adverseEffects: 'ברדיקרדיה, תת-ל״ד, עייפות, מצב רוח ירוד, הסוואת היפוגליקמיה.',
     contraindications: 'ברדיקרדיה חמורה, AV Block מתקדם, אי-ספיקת לב בדה-קומפנסציה חריפה; איסור שילוב עם Verapamil/Diltiazem!',
-    nursingFocus: 'Start low, go slow; לעולם לא להפסיק בפתאומיות! Metoprolol קצר (כבדי), Atenolol ארוך (כלייתי), Bisoprolol ארוך.',
+    nursingFocus: 'Start low, go slow; לעולם לא להפסיק בפתאומיות! Metoprolol tartrate קצר (Lopressor/Neobloc) ו-Betaloc ZOK שחרור מושהה לאי-ספיקת לב; Atenolol ארוך (כלייתי); Bisoprolol ארוך.',
     lecturerNote: 'במבחן: המרצה מדגישה Atenolol = כלייתי מול Metoprolol/Bisoprolol = כבדי (קלינית Bisoprolol פינוי כפול ~50/50).',
     searchTags: 'מטופרולול ביסופרולול אתנולול נורמיטן קונקור בטאלוק',
   },
@@ -596,7 +596,7 @@ export const DRUG_MONOGRAPHS: DrugMonograph[] = [
     id: 'mono_thiazides',
     unitId: 'chf_diur',
     genericName: 'Hydrochlorothiazide (HCTZ) / Metolazone',
-    brandNames: 'Dizothiazide',
+    brandNames: 'Disothiazide / Zaroxolyn',
     drugClass: 'משתן תיאזידי (קו ראשון ל-HTN)',
     mechanism: 'חוסם קו-טרנספורטר Na⁺/Cl⁻ באבובית המרוחקת (DCT) ← הפרשת נתרן ומים ← ירידת נפח דם, Preload ול״ד.',
     indications: 'יתר ל״ד (קו ראשון, משתלב מצוין עם ACEI/ARB), בצקות קלות ו-CHF קל.',
@@ -796,7 +796,7 @@ export const DRUG_MONOGRAPHS: DrugMonograph[] = [
     id: 'mono_fibrates',
     unitId: 'ihd_lipids',
     genericName: 'Fenofibrate / Bezafibrate / Gemfibrozil',
-    brandNames: 'Bezalip, Norlip',
+    brandNames: 'Lipanthyl / Bezalip, Norlip / Lopid',
     drugClass: 'פיבראטים — אגוניסטים לקולטן הגרעיני PPAR-α',
     mechanism: 'הפעלת PPAR-α ← הגברת פעילות LPL וחמצון חומצות שומן והפחתת ייצור VLDL ← הורדה חדה בטריגליצרידים (TG) ועלייה מתונה ב-HDL.',
     indications: 'היפרטריגליצרידמיה חמורה (מ-TG 500 ובעיקר מעל 1,000 מ״ג/ד״ל) למניעת דלקת לבלב חריפה.',

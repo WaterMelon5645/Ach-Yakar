@@ -20,8 +20,8 @@ import {
 import { UserAvatar } from '../../core/components/UserAvatar';
 import { countTotalMedalTiers, getMaxMedalTiers } from '../../core/data/medalsRegistry';
 import { getWeakPharm1QuestionIds } from '../../core/services/playerProfile';
-import type { AchYakarProfile, Pharm1DifficultyId } from '../../core/types/platform';
-import { PHARM_EXAM_QUESTIONS } from './data/examQuestions';
+import type { AchYakarProfile, Pharm1DifficultyId, Pharm1UnitId } from '../../core/types/platform';
+import { PHARM_EXAM_QUESTIONS, PHARM_EXAM_QUESTION_BY_ID } from './data/examQuestions';
 import { PHARM_EXTRA_FLASHCARDS } from './data/flashcardExtras';
 import { DRUG_MONOGRAPHS } from './data/monographs';
 import { PHARM_UNITS } from './data/units';
@@ -36,7 +36,7 @@ interface PharmacologyLobbyProps {
   onBackToHub: () => void;
   onStartMedRoom: (difficulty: Pharm1DifficultyId) => void;
   onStartBlitz: () => void;
-  onOpenPractice: () => void;
+  onOpenPractice: (unitFilter?: Pharm1UnitId) => void;
   onOpenFlashcards: () => void;
   onOpenMonographs: () => void;
   onOpenLeaderboard: () => void;
@@ -61,17 +61,21 @@ export const PharmacologyLobby: React.FC<PharmacologyLobbyProps> = ({
   const stats = profile.pharmacology1;
   const pharmMedals = countTotalMedalTiers(profile, 'pharmacology_1');
   const pharmMaxMedals = getMaxMedalTiers('pharmacology_1');
-  const weakCount = useMemo(() => getWeakPharm1QuestionIds(stats).length, [stats]);
+  const weakCount = useMemo(
+    () =>
+      getWeakPharm1QuestionIds(stats).filter((id) => PHARM_EXAM_QUESTION_BY_ID.has(id)).length,
+    [stats]
+  );
   const totalFlashcards = DRUG_MONOGRAPHS.length + PHARM_EXTRA_FLASHCARDS.length;
 
   const weakestUnit = useMemo(() => {
-    let worst: { title: string; emoji: string; acc: number } | null = null;
+    let worst: { id: Pharm1UnitId; title: string; emoji: string; acc: number } | null = null;
     for (const u of PHARM_UNITS) {
       const entry = stats.unitStats[u.id];
       if (!entry || entry.correct + entry.wrong < 2) continue;
       const acc = Math.round((entry.correct / (entry.correct + entry.wrong)) * 100);
       if (!worst || acc < worst.acc) {
-        worst = { title: u.shortTitle, emoji: u.emoji, acc };
+        worst = { id: u.id, title: u.shortTitle, emoji: u.emoji, acc };
       }
     }
     return worst;
@@ -306,7 +310,7 @@ export const PharmacologyLobby: React.FC<PharmacologyLobbyProps> = ({
                 מילון מונוגרפיות
               </h3>
               <p className="text-[10.5px] font-semibold text-amber-100/80 mt-0.5 leading-snug">
-                {DRUG_MONOGRAPHS.length} כרטיסי תרופות · 10 שדות
+                {DRUG_MONOGRAPHS.length} כרטיסי תרופות · כרטיסים מלאים
               </p>
             </div>
           </button>
@@ -343,7 +347,7 @@ export const PharmacologyLobby: React.FC<PharmacologyLobbyProps> = ({
         {weakestUnit ? (
           <button
             type="button"
-            onClick={onOpenPractice}
+            onClick={() => onOpenPractice(weakestUnit.id)}
             className="w-full rounded-2xl bg-white/[0.06] hover:bg-white/[0.1] border border-white/[0.12] px-3.5 py-2.5 flex items-center justify-between gap-2 text-right active:scale-[0.98] transition-all"
           >
             <div className="flex items-center gap-2.5 min-w-0">

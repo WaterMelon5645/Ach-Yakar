@@ -114,7 +114,10 @@ export const AnnotatedDebriefEcg: React.FC<AnnotatedDebriefEcgProps> = ({
     }
     ctx.stroke();
 
-    const { pEvents, qrsEvents } = stream.getEventsInRange(tStart + 0.12, tEnd - 0.12);
+    const { pEvents, qrsEvents } =
+      rhythmId === 'SINUS_ARREST'
+        ? stream.getEventsInRange(tStart - 0.6, tEnd + 0.6)
+        : stream.getEventsInRange(tStart + 0.12, tEnd - 0.12);
 
     // Helper: draw shaded highlight zone + top tag
     const drawZone = (tA: number, tB: number, fill: string, stroke: string, label: string) => {
@@ -274,13 +277,26 @@ export const AnnotatedDebriefEcg: React.FC<AnnotatedDebriefEcgProps> = ({
           rhythmId === 'MOBITZ_1' ? 'נפילה! (P בודד)' : 'נפילה פתאומית!'
         );
       }
-      // Show PR comparison on preceding conducted beats
-      const conductedPairs = pEvents
+      // Show PR comparison on up to 3 consecutive conducted beats right before the dropped P wave
+      const allConductedPairs = pEvents
         .map((p) => ({ p, q: qrsEvents.find((q) => q.t > p.t && q.t - p.t < 0.45) }))
         .filter((pair): pair is { p: (typeof pEvents)[number]; q: (typeof qrsEvents)[number] } =>
           Boolean(pair.q)
         );
-      conductedPairs.slice(0, 3).forEach((pair, idx) => {
+      const beforeDrop = loneP
+        ? allConductedPairs.filter((pair) => pair.p.t < loneP.t)
+        : allConductedPairs;
+      const afterDrop = loneP
+        ? allConductedPairs.filter((pair) => pair.p.t > loneP.t)
+        : [];
+      const highlightPairs =
+        beforeDrop.length >= 2
+          ? beforeDrop.slice(-3)
+          : afterDrop.length >= 2
+            ? afterDrop.slice(0, 3)
+            : allConductedPairs.slice(0, 3);
+
+      highlightPairs.forEach((pair, idx) => {
         const yB = h - 14;
         ctx.save();
         ctx.strokeStyle = rhythmId === 'MOBITZ_1' ? '#fbbf24' : '#38bdf8';
@@ -294,7 +310,7 @@ export const AnnotatedDebriefEcg: React.FC<AnnotatedDebriefEcgProps> = ({
           drawPill(
             tToX(pair.q.t),
             h - 24,
-            rhythmId === 'MOBITZ_1' ? 'PR מתארך →' : 'PR קבוע!',
+            rhythmId === 'MOBITZ_1' ? 'PR מתארך בהדרגה' : 'PR קבוע!',
             rhythmId === 'MOBITZ_1' ? '#fbbf24' : '#38bdf8'
           );
         }
