@@ -7,7 +7,10 @@ import type {
   CardiologyStats,
   CourseId,
   MedalUnlockEvent,
+  Pharm1DifficultyId,
+  Pharm1UnitId,
   PharmBaseCategoryId,
+  Pharmacology1Stats,
   RhythmId,
 } from '../types/platform';
 
@@ -60,6 +63,27 @@ export const DEFAULT_CARDIOLOGY_STATS: CardiologyStats = {
     safety: 0,
   },
   pharmQuestionStats: {},
+};
+
+export const DEFAULT_PHARM1_STATS: Pharmacology1Stats = {
+  totalShiftsPlayed: 0,
+  bestOverallScore: 0,
+  bestScoreByDifficulty: { student: 0, ward_nurse: 0, clinical_expert: 0 },
+  bestStreak: 0,
+  blitzBestScore: 0,
+  blitzBestCleared: 0,
+  safetyHoldsCorrect: 0,
+  causeEffectCorrect: 0,
+  pkCalcCorrect: 0,
+  antidoteBossesWon: 0,
+  cardioLipidsCorrect: 0,
+  examSimsCompleted: 0,
+  bestExamSimScore: 0,
+  practiceTotalAnswered: 0,
+  practiceTotalCorrect: 0,
+  practiceBestStreak: 0,
+  unitStats: {},
+  questionStats: {},
 };
 
 export interface AchievementDefinition {
@@ -239,6 +263,12 @@ function createFreshProfile(): AchYakarProfile {
       pharmCategoryCorrect: { ...DEFAULT_CARDIOLOGY_STATS.pharmCategoryCorrect },
       pharmQuestionStats: {},
     },
+    pharmacology1: {
+      ...DEFAULT_PHARM1_STATS,
+      bestScoreByDifficulty: { student: 0, ward_nurse: 0, clinical_expert: 0 },
+      unitStats: {},
+      questionStats: {},
+    },
   };
 }
 
@@ -253,8 +283,12 @@ export function loadPlayerProfile(): AchYakarProfile {
 
     const parsed = JSON.parse(raw) as Record<string, unknown>;
     const c = (parsed.cardiology ?? {}) as Partial<CardiologyStats>;
+    const p1 = (parsed.pharmacology1 ?? {}) as Partial<Pharmacology1Stats>;
     const bestByDiff = (c.bestScoreByDifficulty ?? {}) as Partial<
       Record<'beginner' | 'advanced' | 'yigal', number>
+    >;
+    const p1BestByDiff = (p1.bestScoreByDifficulty ?? {}) as Partial<
+      Record<Pharm1DifficultyId, number>
     >;
     const pharmCat = (c.pharmCategoryCorrect ?? {}) as Partial<Record<PharmBaseCategoryId, number>>;
 
@@ -320,6 +354,31 @@ export function loadPlayerProfile(): AchYakarProfile {
           c.pharmQuestionStats && typeof c.pharmQuestionStats === 'object'
             ? c.pharmQuestionStats
             : {},
+      },
+      pharmacology1: {
+        totalShiftsPlayed: Number(p1.totalShiftsPlayed ?? 0),
+        bestOverallScore: Number(p1.bestOverallScore ?? 0),
+        bestScoreByDifficulty: {
+          student: Number(p1BestByDiff.student ?? 0),
+          ward_nurse: Number(p1BestByDiff.ward_nurse ?? 0),
+          clinical_expert: Number(p1BestByDiff.clinical_expert ?? 0),
+        },
+        bestStreak: Number(p1.bestStreak ?? 0),
+        blitzBestScore: Math.max(0, Math.floor(Number(p1.blitzBestScore ?? 0) || 0)),
+        blitzBestCleared: Math.max(0, Math.floor(Number(p1.blitzBestCleared ?? 0) || 0)),
+        safetyHoldsCorrect: Number(p1.safetyHoldsCorrect ?? 0),
+        causeEffectCorrect: Number(p1.causeEffectCorrect ?? 0),
+        pkCalcCorrect: Number(p1.pkCalcCorrect ?? 0),
+        antidoteBossesWon: Number(p1.antidoteBossesWon ?? 0),
+        cardioLipidsCorrect: Number(p1.cardioLipidsCorrect ?? 0),
+        examSimsCompleted: Number(p1.examSimsCompleted ?? 0),
+        bestExamSimScore: Math.max(0, Math.min(100, Math.round(Number(p1.bestExamSimScore ?? 0) || 0))),
+        practiceTotalAnswered: Number(p1.practiceTotalAnswered ?? 0),
+        practiceTotalCorrect: Number(p1.practiceTotalCorrect ?? 0),
+        practiceBestStreak: Number(p1.practiceBestStreak ?? 0),
+        unitStats: p1.unitStats && typeof p1.unitStats === 'object' ? p1.unitStats : {},
+        questionStats:
+          p1.questionStats && typeof p1.questionStats === 'object' ? p1.questionStats : {},
       },
     };
   } catch {
@@ -608,6 +667,159 @@ export function getWeakRhythms(
 export function getWeakCardioPharmQuestionIds(stats: CardiologyStats): string[] {
   const items: { id: string; weight: number }[] = [];
   for (const [id, entry] of Object.entries(stats.pharmQuestionStats)) {
+    if (!entry || entry.wrong <= 0) continue;
+    const total = entry.correct + entry.wrong;
+    const errRate = entry.wrong / Math.max(1, total);
+    items.push({ id, weight: errRate * 100 + Math.min(entry.wrong, 8) * 4 });
+  }
+  items.sort((a, b) => b.weight - a.weight);
+  return items.map((x) => x.id);
+}
+
+// =========================================================================
+// Course #2: Pharmacology 1 stat & progression helpers
+// =========================================================================
+
+export function recordPharm1PracticeAttempt(params: {
+  questionId: string;
+  unitId: Pharm1UnitId;
+  isCorrect: boolean;
+  currentStreak: number;
+  isPkCalc?: boolean;
+}) {
+  return updatePlayerProfile((p) => {
+    const s = p.pharmacology1;
+    s.practiceTotalAnswered += 1;
+    const uEntry = s.unitStats[params.unitId] ?? { correct: 0, wrong: 0 };
+    const qEntry = s.questionStats[params.questionId] ?? { correct: 0, wrong: 0 };
+    if (params.isCorrect) {
+      s.practiceTotalCorrect += 1;
+      uEntry.correct += 1;
+      qEntry.correct += 1;
+      if (params.currentStreak > s.practiceBestStreak) {
+        s.practiceBestStreak = params.currentStreak;
+      }
+      if (params.isPkCalc) s.pkCalcCorrect += 1;
+    } else {
+      uEntry.wrong += 1;
+      qEntry.wrong += 1;
+    }
+    s.unitStats[params.unitId] = uEntry;
+    s.questionStats[params.questionId] = qEntry;
+  });
+}
+
+export function recordPharm1MedRoomStep(params: {
+  caseId: string;
+  unitId: Pharm1UnitId;
+  roundKind: 'cause_effect' | 'order_safety' | 'drawer_pick' | 'pk_calc' | 'antidote_sos';
+  wasHoldOrder?: boolean;
+  isCorrect: boolean;
+  currentStreak: number;
+}) {
+  return updatePlayerProfile((p) => {
+    const s = p.pharmacology1;
+    const qEntry = s.questionStats[params.caseId] ?? { correct: 0, wrong: 0 };
+    const uEntry = s.unitStats[params.unitId] ?? { correct: 0, wrong: 0 };
+    if (params.isCorrect) {
+      qEntry.correct += 1;
+      uEntry.correct += 1;
+      if (params.currentStreak > s.bestStreak) s.bestStreak = params.currentStreak;
+      if (params.roundKind === 'order_safety' && params.wasHoldOrder) s.safetyHoldsCorrect += 1;
+      if (params.roundKind === 'cause_effect') s.causeEffectCorrect += 1;
+      if (params.roundKind === 'pk_calc') s.pkCalcCorrect += 1;
+      if (params.roundKind === 'antidote_sos') s.antidoteBossesWon += 1;
+      if (
+        params.unitId === 'htn' ||
+        params.unitId === 'chf_diur' ||
+        params.unitId === 'arrhythmia' ||
+        params.unitId === 'ihd_lipids'
+      ) {
+        s.cardioLipidsCorrect += 1;
+      }
+    } else {
+      qEntry.wrong += 1;
+      uEntry.wrong += 1;
+    }
+    s.unitStats[params.unitId] = uEntry;
+    s.questionStats[params.caseId] = qEntry;
+  });
+}
+
+export function recordPharm1ShiftComplete(params: {
+  difficulty: Pharm1DifficultyId;
+  score: number;
+  maxStreak: number;
+  coinsEarned: number;
+}) {
+  const safeScore = Math.max(0, Math.round(params.score));
+  const bankBonus = Math.min(PERSONAL_BANK_SHIFT_CAP, Math.max(0, Math.round(params.coinsEarned)));
+  const before = loadPlayerProfile().pharmacology1;
+  const prevBestOverall = before.bestOverallScore;
+  const prevBestDiff = before.bestScoreByDifficulty[params.difficulty] ?? 0;
+  const isNewPB = safeScore > 0 && (safeScore > prevBestOverall || safeScore > prevBestDiff);
+
+  const res = updatePlayerProfile((p) => {
+    const s = p.pharmacology1;
+    s.totalShiftsPlayed += 1;
+    if (params.maxStreak > s.bestStreak) s.bestStreak = params.maxStreak;
+    if (safeScore > s.bestOverallScore) s.bestOverallScore = safeScore;
+    if (safeScore > (s.bestScoreByDifficulty[params.difficulty] ?? 0)) {
+      s.bestScoreByDifficulty[params.difficulty] = safeScore;
+    }
+    const norm = normalizeCourseScore('pharmacology_1', safeScore);
+    if (norm > (p.courseBestNormalized.pharmacology_1 ?? 0)) {
+      p.courseBestNormalized.pharmacology_1 = norm;
+    }
+    if (bankBonus > 0) {
+      p.bankCoins = Math.min(999999, p.bankCoins + bankBonus);
+    }
+  });
+
+  return {
+    ...res,
+    isNewPB,
+    previousBestScore: Math.max(prevBestOverall, prevBestDiff),
+    bankBonus,
+  };
+}
+
+export function recordPharm1BlitzResult(score: number, cleared: number) {
+  const safeScore = Math.max(0, Math.round(score));
+  const safeCleared = Math.max(0, Math.round(cleared));
+  const bankBonus = Math.min(40, safeCleared * 2);
+  const before = loadPlayerProfile().pharmacology1.blitzBestScore;
+  const isNewBest = safeScore > 0 && safeScore > before;
+
+  const res = updatePlayerProfile((p) => {
+    if (isNewBest) p.pharmacology1.blitzBestScore = safeScore;
+    if (safeCleared > p.pharmacology1.blitzBestCleared) {
+      p.pharmacology1.blitzBestCleared = safeCleared;
+    }
+    if (bankBonus > 0) {
+      p.bankCoins = Math.min(999999, p.bankCoins + bankBonus);
+    }
+  });
+
+  return { profile: res.profile, isNewBest, bankBonus, newlyUnlockedMedals: res.newlyUnlockedMedals };
+}
+
+export function recordPharm1ExamSimulation(gradePct: number) {
+  const safeGrade = Math.max(0, Math.min(100, Math.round(gradePct)));
+  const bankBonus = safeGrade >= 60 ? Math.min(80, Math.round(safeGrade * 0.7)) : 15;
+  const res = updatePlayerProfile((p) => {
+    p.pharmacology1.examSimsCompleted += 1;
+    if (safeGrade > p.pharmacology1.bestExamSimScore) {
+      p.pharmacology1.bestExamSimScore = safeGrade;
+    }
+    p.bankCoins = Math.min(999999, p.bankCoins + bankBonus);
+  });
+  return { ...res, bankBonus };
+}
+
+export function getWeakPharm1QuestionIds(stats: Pharmacology1Stats): string[] {
+  const items: { id: string; weight: number }[] = [];
+  for (const [id, entry] of Object.entries(stats.questionStats)) {
     if (!entry || entry.wrong <= 0) continue;
     const total = entry.correct + entry.wrong;
     const errRate = entry.wrong / Math.max(1, total);

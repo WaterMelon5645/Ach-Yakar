@@ -72,6 +72,13 @@ const CARDIO_MODE_FILTERS: { id: string; label: string }[] = [
   { id: 'ecg_yigal', label: 'ד״ר יגאל' },
 ];
 
+const PHARM1_MODE_FILTERS: { id: string; label: string }[] = [
+  { id: 'all', label: 'כל הרמות' },
+  { id: 'medroom_student', label: 'סטודנט' },
+  { id: 'medroom_ward_nurse', label: 'אח/ות מחלקה' },
+  { id: 'medroom_clinical_expert', label: 'מומחה קליני' },
+];
+
 interface NormalizedPodiumItem {
   key: string;
   nickname: string;
@@ -210,17 +217,19 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({
         ))}
       </div>
 
-      {/* Optional Sub-mode filter pills for Internal Med 1 (Cardiology) */}
-      {scope === 'internal_med_1' && (
+      {/* Optional Sub-mode filter pills per active course */}
+      {(scope === 'internal_med_1' || scope === 'pharmacology_1') && (
         <div className="shrink-0 px-2.5 py-1.5 bg-[#080d16] border-b border-slate-800/60 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-          {CARDIO_MODE_FILTERS.map((f) => (
+          {(scope === 'internal_med_1' ? CARDIO_MODE_FILTERS : PHARM1_MODE_FILTERS).map((f) => (
             <button
               key={f.id}
               type="button"
               onClick={() => setModeFilter(f.id)}
               className={`shrink-0 px-2.5 py-1 rounded-lg text-[10.5px] font-bold border transition-all ${
                 modeFilter === f.id
-                  ? 'bg-sky-500/20 border-sky-400/70 text-sky-200'
+                  ? scope === 'pharmacology_1'
+                    ? 'bg-violet-500/20 border-violet-400/70 text-violet-200'
+                    : 'bg-sky-500/20 border-sky-400/70 text-sky-200'
                   : 'bg-slate-900/80 border-slate-800 text-slate-400'
               }`}
             >
@@ -326,7 +335,7 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({
             <div className="text-2xl mb-1">🏆</div>
             <div className="text-[13.5px] font-black text-white">הפודיום פתוח ונקי לגמרי!</div>
             <p className="text-[11.5px] text-slate-400 mt-1">
-              סיים/י משמרת בקרדיולוגיה כדי להיות הראשונים על פדסטל הזהב של ״אח יקר״.
+              סיים/י משמרת בפנימית או בפרמקולוגיה כדי להיות הראשונים על פדסטל הזהב של ״אח יקר״.
             </p>
           </div>
         )}

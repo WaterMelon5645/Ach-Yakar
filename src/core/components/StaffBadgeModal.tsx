@@ -165,6 +165,15 @@ export const StaffBadgeModal: React.FC<StaffBadgeModalProps> = ({
         )
       : null;
 
+  const pharm1Acc =
+    profile.pharmacology1.practiceTotalAnswered > 0
+      ? Math.round(
+          (profile.pharmacology1.practiceTotalCorrect /
+            profile.pharmacology1.practiceTotalAnswered) *
+            100
+        )
+      : null;
+
   return (
     <div
       onClick={onClose}
@@ -876,6 +885,38 @@ export const StaffBadgeModal: React.FC<StaffBadgeModalProps> = ({
           {/* ================= TAB 4: CAREER STATS ================= */}
           {tab === 'stats' && (
             <div className="space-y-3">
+              {/* Pharmacology 1 Career Card */}
+              <div className="rounded-2xl bg-violet-950/35 border border-violet-400/30 p-3 space-y-2">
+                <div className="text-[12px] font-black text-violet-200 flex items-center justify-between">
+                  <span>💊 פרמקולוגיה</span>
+                  <span className="text-[10px] font-bold text-violet-300/80">
+                    {profile.pharmacology1.examSimsCompleted} סימולציות מבחן
+                  </span>
+                </div>
+                <div className="grid grid-cols-3 gap-1.5">
+                  <div className="rounded-xl bg-slate-950/75 border border-slate-800 py-2 px-1.5 text-center">
+                    <div className="font-mono-num text-[15px] font-black text-amber-300">
+                      {profile.pharmacology1.bestOverallScore.toLocaleString('en-US')}
+                    </div>
+                    <div className="text-[9.5px] text-slate-400 font-bold">שיא חדר תרופות</div>
+                  </div>
+                  <div className="rounded-xl bg-slate-950/75 border border-slate-800 py-2 px-1.5 text-center">
+                    <div className="font-mono-num text-[15px] font-black text-violet-300">
+                      {pharm1Acc !== null ? `${pharm1Acc}%` : '—'}
+                    </div>
+                    <div className="text-[9.5px] text-slate-400 font-bold">דיוק תרגול</div>
+                  </div>
+                  <div className="rounded-xl bg-slate-950/75 border border-slate-800 py-2 px-1.5 text-center">
+                    <div className="font-mono-num text-[15px] font-black text-emerald-300">
+                      {profile.pharmacology1.bestExamSimScore > 0
+                        ? `${profile.pharmacology1.bestExamSimScore}`
+                        : '—'}
+                    </div>
+                    <div className="text-[9.5px] text-slate-400 font-bold">שיא מבחן (50)</div>
+                  </div>
+                </div>
+              </div>
+
               <div className="grid grid-cols-2 gap-2">
                 <div className="rounded-2xl bg-slate-900/90 border border-slate-800 p-3 text-center">
                   <div className="text-[10.5px] font-bold text-slate-400">שיא קרדיולוגיה (מיון)</div>

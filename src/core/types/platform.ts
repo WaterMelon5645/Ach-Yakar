@@ -89,7 +89,45 @@ export type RhythmId =
 
 export type DifficultyId = 'beginner' | 'advanced' | 'yigal';
 
+export type Pharm1DifficultyId = 'student' | 'ward_nurse' | 'clinical_expert';
+
+export type Pharm1UnitId =
+  | 'pk_pd'
+  | 'dev_reg'
+  | 'ans_chol'
+  | 'ans_adren'
+  | 'htn'
+  | 'chf_diur'
+  | 'arrhythmia'
+  | 'ihd_lipids';
+
 export type PharmBaseCategoryId = 'acs' | 'hf' | 'arrhythmia' | 'anticoag' | 'safety';
+
+export interface UnitStatEntry {
+  correct: number;
+  wrong: number;
+}
+
+export interface Pharmacology1Stats {
+  totalShiftsPlayed: number;
+  bestOverallScore: number;
+  bestScoreByDifficulty: Record<Pharm1DifficultyId, number>;
+  bestStreak: number;
+  blitzBestScore: number;
+  blitzBestCleared: number;
+  safetyHoldsCorrect: number;
+  causeEffectCorrect: number;
+  pkCalcCorrect: number;
+  antidoteBossesWon: number;
+  cardioLipidsCorrect: number;
+  examSimsCompleted: number;
+  bestExamSimScore: number; // 0..100
+  practiceTotalAnswered: number;
+  practiceTotalCorrect: number;
+  practiceBestStreak: number;
+  unitStats: Partial<Record<Pharm1UnitId, UnitStatEntry>>;
+  questionStats: Record<string, UnitStatEntry>;
+}
 
 export interface RhythmStatEntry {
   correct: number;
@@ -137,6 +175,7 @@ export interface AchYakarProfile {
   lastVisitedLabel: string | null;
   courseBestNormalized: Partial<Record<CourseId, number>>;
   cardiology: CardiologyStats;
+  pharmacology1: Pharmacology1Stats;
 }
 
 export interface ChallengeInfo {

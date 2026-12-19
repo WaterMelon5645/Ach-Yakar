@@ -419,7 +419,8 @@ export const HubHomeScreen: React.FC<HubHomeScreenProps> = ({
           {COURSES.map((course) => {
             const style = COURSE_ACCENT_STYLES[course.accent];
             const isActive = course.status === 'active';
-            const isNext = course.id === 'pharmacology_1';
+            const isNext = course.id === 'surgical_1';
+            const isVioletActive = isActive && course.accent === 'violet';
             const courseMedals = isActive ? countTotalMedalTiers(profile, course.id) : 0;
             const courseMaxMedals = isActive ? getMaxMedalTiers(course.id) : 0;
             const medalPct =
@@ -436,15 +437,13 @@ export const HubHomeScreen: React.FC<HubHomeScreenProps> = ({
                     : `${style.cardBg} ${style.cardBorder} ${style.glow} shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]`
                 }`}
               >
-                {/* Delicate ECG Watermark on Active Card */}
-                {isActive && (
+                {/* Delicate Course Watermark on Active Cards */}
+                {isActive && course.id === 'internal_med_1' && (
                   <svg
                     viewBox="0 0 140 40"
                     fill="none"
                     aria-hidden="true"
-                    className={`pointer-events-none absolute -bottom-1 left-0 w-full h-10 ${
-                      isBrightSurface ? 'opacity-[0.18]' : 'opacity-[0.18]'
-                    }`}
+                    className="pointer-events-none absolute -bottom-1 left-0 w-full h-10 opacity-[0.18]"
                   >
                     <path
                       d="M0 24H36L43 17L50 32L59 8L67 28L74 24H140"
@@ -453,6 +452,24 @@ export const HubHomeScreen: React.FC<HubHomeScreenProps> = ({
                       strokeLinecap="round"
                       strokeLinejoin="round"
                     />
+                  </svg>
+                )}
+
+                {isActive && course.id === 'pharmacology_1' && (
+                  <svg
+                    viewBox="0 0 140 44"
+                    fill="none"
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -bottom-1 left-0 w-full h-11 opacity-[0.2]"
+                  >
+                    <path
+                      d="M0 32C24 32 30 10 54 10C78 10 88 28 112 28C124 28 132 22 140 18"
+                      stroke={isBrightSurface ? '#7c3aed' : '#c4b5fd'}
+                      strokeWidth="2.2"
+                      strokeLinecap="round"
+                    />
+                    <circle cx="54" cy="10" r="3" fill={isBrightSurface ? '#7c3aed' : '#c4b5fd'} />
+                    <circle cx="112" cy="28" r="2.5" fill={isBrightSurface ? '#7c3aed' : '#c4b5fd'} />
                   </svg>
                 )}
 
@@ -467,20 +484,28 @@ export const HubHomeScreen: React.FC<HubHomeScreenProps> = ({
                   {isActive ? (
                     <span
                       className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[9.5px] font-black shrink-0 ${
-                        isBrightSurface
-                          ? 'bg-emerald-100 border-emerald-300 text-emerald-800'
-                          : 'bg-emerald-400/20 border-emerald-300/50 text-emerald-100'
+                        isVioletActive
+                          ? isBrightSurface
+                            ? 'bg-violet-100 border-violet-300 text-violet-800'
+                            : 'bg-violet-400/25 border-violet-300/55 text-violet-100'
+                          : isBrightSurface
+                            ? 'bg-emerald-100 border-emerald-300 text-emerald-800'
+                            : 'bg-emerald-400/20 border-emerald-300/50 text-emerald-100'
                       }`}
                     >
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                      <span
+                        className={`w-1.5 h-1.5 rounded-full animate-pulse ${
+                          isVioletActive ? 'bg-violet-300' : 'bg-emerald-400'
+                        }`}
+                      />
                       פתוח
                     </span>
                   ) : isNext ? (
                     <span
                       className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[9px] font-black shrink-0 ${
                         isBrightSurface
-                          ? 'bg-violet-100 border-violet-300 text-violet-800'
-                          : 'bg-violet-400/25 border-violet-300/50 text-violet-100'
+                          ? 'bg-sky-100 border-sky-300 text-sky-800'
+                          : 'bg-sky-400/20 border-sky-300/45 text-sky-100'
                       }`}
                     >
                       <Sparkles className="w-2.5 h-2.5" />
@@ -513,7 +538,13 @@ export const HubHomeScreen: React.FC<HubHomeScreenProps> = ({
                     {isActive && (
                       <ChevronLeft
                         className={`w-3.5 h-3.5 shrink-0 ${
-                          isBrightSurface ? 'text-emerald-600' : 'text-emerald-300'
+                          isVioletActive
+                            ? isBrightSurface
+                              ? 'text-violet-600'
+                              : 'text-violet-300'
+                            : isBrightSurface
+                              ? 'text-emerald-600'
+                              : 'text-emerald-300'
                         }`}
                       />
                     )}
@@ -531,11 +562,19 @@ export const HubHomeScreen: React.FC<HubHomeScreenProps> = ({
                 {isActive && (
                   <div
                     className={`absolute inset-x-0 bottom-0 h-[3.5px] ${
-                      isBrightSurface ? 'bg-emerald-100' : 'bg-slate-950/60'
+                      isBrightSurface
+                        ? isVioletActive
+                          ? 'bg-violet-100'
+                          : 'bg-emerald-100'
+                        : 'bg-slate-950/60'
                     }`}
                   >
                     <div
-                      className="h-full bg-gradient-to-l from-emerald-400 to-teal-300 transition-all"
+                      className={`h-full transition-all ${
+                        isVioletActive
+                          ? 'bg-gradient-to-l from-violet-400 to-fuchsia-300'
+                          : 'bg-gradient-to-l from-emerald-400 to-teal-300'
+                      }`}
                       style={{ width: `${Math.max(14, medalPct)}%` }}
                     />
                   </div>

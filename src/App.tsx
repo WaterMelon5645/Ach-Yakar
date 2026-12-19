@@ -21,7 +21,7 @@ import type {
   MonitorTheme,
   RhythmId,
 } from './core/types/platform';
-import { LazyInternalMed1, isCourseImplemented } from './courses/registry';
+import { LazyInternalMed1, LazyPharmacology1, isCourseImplemented } from './courses/registry';
 
 const THEME_STORAGE_KEY = 'ach_yakar_theme_v1';
 
@@ -244,6 +244,21 @@ export function App() {
             onProfileUpdated={setProfile}
             onOpenProfile={() => setProfileModalTab('customize')}
             onOpenLeaderboard={() => handleOpenLeaderboard('internal_med_1')}
+            onBackToHub={handleBackToHub}
+          />
+        </Suspense>
+      )}
+
+      {view === 'course' && activeCourseId === 'pharmacology_1' && (
+        <Suspense fallback={<CourseLoaderFallback />}>
+          <LazyPharmacology1
+            profile={profile}
+            muted={muted}
+            onUnlockAudio={handleUnlockAudio}
+            onToggleMute={handleToggleMute}
+            onProfileUpdated={setProfile}
+            onOpenProfile={() => setProfileModalTab('customize')}
+            onOpenLeaderboard={() => handleOpenLeaderboard('pharmacology_1')}
             onBackToHub={handleBackToHub}
           />
         </Suspense>

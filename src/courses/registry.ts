@@ -11,8 +11,12 @@ export const LazyInternalMed1 = React.lazy(
   () => import('./internal-medicine-1/units/cardiology/CardiologyModule')
 );
 
+export const LazyPharmacology1 = React.lazy(
+  () => import('./pharmacology-1/PharmacologyCourse')
+);
+
 export type ActiveCourseRendererProps = CardiologyModuleProps;
 
 export function isCourseImplemented(courseId: CourseId): boolean {
-  return courseId === 'internal_med_1';
+  return courseId === 'internal_med_1' || courseId === 'pharmacology_1';
 }
