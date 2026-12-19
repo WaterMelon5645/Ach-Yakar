@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { ReportIssueButton } from '../../../../../core/components/ReportIssueButton';
 import {
   Check,
   ChevronDown,
@@ -289,6 +290,16 @@ export const EndOfRunScreen: React.FC<EndOfRunScreenProps> = ({
                         <span className="text-sky-400 font-bold">כלל זיהוי: </span>
                         {correctDef.visualRule}
                       </p>
+
+                      <div className="pt-1.5 flex justify-end">
+                        <ReportIssueButton
+                          courseId="internal_med_1"
+                          itemId={`ecg_${m.correctRhythm}`}
+                          itemTitle={`${correctDef.hebrewName} (${correctDef.englishName})`}
+                          screen="ecg_shift"
+                          compact
+                        />
+                      </div>
                     </div>
                   );
                 })

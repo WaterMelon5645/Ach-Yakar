@@ -21,6 +21,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { MetallicMedal } from '../../../core/components/MetallicMedal';
+import { ReportIssueButton } from '../../../core/components/ReportIssueButton';
 import { hapticsEngine } from '../../../core/engine/haptics';
 import { soundEngine } from '../../../core/engine/sound';
 import { submitCourseScore } from '../../../core/services/leaderboard';
@@ -688,6 +689,15 @@ export const MedRoomShiftScreen: React.FC<MedRoomShiftScreenProps> = ({
                             🎓 {item.caseData.lecturerNote}
                           </p>
                         )}
+                        <div className="pt-1 flex justify-end">
+                          <ReportIssueButton
+                            courseId="pharmacology_1"
+                            itemId={item.caseData.id}
+                            itemTitle={item.caseData.headline}
+                            screen="medroom_summary"
+                            compact
+                          />
+                        </div>
                       </div>
                     )}
                   </div>
@@ -1205,6 +1215,15 @@ export const MedRoomShiftScreen: React.FC<MedRoomShiftScreenProps> = ({
                   </p>
                 </div>
               )}
+            </div>
+
+            <div className="flex items-center justify-between gap-2 pt-0.5">
+              <ReportIssueButton
+                courseId="pharmacology_1"
+                itemId={currentCase.id}
+                itemTitle={currentCase.headline}
+                screen="medroom_debrief"
+              />
             </div>
 
             <button

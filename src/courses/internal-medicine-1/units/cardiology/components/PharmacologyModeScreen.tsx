@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ReportIssueButton } from '../../../../../core/components/ReportIssueButton';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -666,6 +667,16 @@ export const PharmacologyModeScreen: React.FC<PharmacologyModeScreenProps> = ({
                   <ClinicalLogicBlocks question={currentQuestion} />
                 )}
 
+                <div className="flex justify-end">
+                  <ReportIssueButton
+                    courseId="internal_med_1"
+                    itemId={currentQuestion.id}
+                    itemTitle={currentQuestion.shortSummary.slice(0, 90)}
+                    screen="cardio_pharm"
+                    compact
+                  />
+                </div>
+
                 <button
                   type="button"
                   onClick={handleNext}
@@ -706,6 +717,16 @@ export const PharmacologyModeScreen: React.FC<PharmacologyModeScreenProps> = ({
                 </div>
 
                 <ClinicalLogicBlocks question={currentQuestion} />
+
+                <div className="flex justify-end">
+                  <ReportIssueButton
+                    courseId="internal_med_1"
+                    itemId={currentQuestion.id}
+                    itemTitle={currentQuestion.shortSummary.slice(0, 90)}
+                    screen="cardio_pharm"
+                    compact
+                  />
+                </div>
 
                 <button
                   type="button"

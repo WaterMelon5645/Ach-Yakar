@@ -8,6 +8,7 @@ import {
   Shuffle,
   Sparkles,
 } from 'lucide-react';
+import { ReportIssueButton } from '../../../core/components/ReportIssueButton';
 import { hapticsEngine } from '../../../core/engine/haptics';
 import { soundEngine } from '../../../core/engine/sound';
 import { PHARM_EXTRA_FLASHCARDS } from '../data/flashcardExtras';
@@ -298,9 +299,13 @@ export const PharmFlashcardsScreen: React.FC<PharmFlashcardsScreenProps> = ({ on
                 <div className="space-y-2.5">
                   <div className="flex items-center justify-between gap-2 pb-2 border-b border-white/10">
                     <span className="text-[13px] font-black text-white truncate">{card.title}</span>
-                    <span className="text-[9.5px] font-black px-2 py-0.5 rounded-full bg-violet-400/20 text-violet-200 shrink-0">
-                      גב הכרטיסייה
-                    </span>
+                    <ReportIssueButton
+                      courseId="pharmacology_1"
+                      itemId={card.id.replace(/_r\d+$/, '')}
+                      itemTitle={card.title}
+                      screen="pharm_flashcards"
+                      compact
+                    />
                   </div>
 
                   <div className="rounded-xl bg-white/[0.06] border border-white/10 p-2.5">

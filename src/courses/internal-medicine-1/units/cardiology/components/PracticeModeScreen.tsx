@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { ReportIssueButton } from '../../../../../core/components/ReportIssueButton';
 import {
   ArrowLeft,
   ArrowRight,
@@ -450,6 +451,16 @@ export const PracticeModeScreen: React.FC<PracticeModeScreenProps> = ({
               <div className="rounded-xl bg-slate-900/90 border border-slate-800 px-3 py-2 text-[12px] leading-relaxed text-slate-200">
                 <span className="text-sky-400 font-extrabold">כלל זיהוי קליני: </span>
                 {correctDef.visualRule}
+              </div>
+
+              <div className="flex justify-end">
+                <ReportIssueButton
+                  courseId="internal_med_1"
+                  itemId={`ecg_${patient.rhythmId}`}
+                  itemTitle={`${correctDef.hebrewName} (${correctDef.englishName})`}
+                  screen="ecg_practice"
+                  compact
+                />
               </div>
             </div>
 

@@ -35,7 +35,7 @@ function parseCourseId(val: unknown): CourseId {
   return 'internal_med_1';
 }
 
-function getFirebaseDb(): Firestore | null {
+export function getFirebaseDb(): Firestore | null {
   if (firebaseEnabled === false) return null;
   if (dbInstance) return dbInstance;
 

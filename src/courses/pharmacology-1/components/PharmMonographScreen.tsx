@@ -8,6 +8,7 @@ import {
   Search,
   X,
 } from 'lucide-react';
+import { ReportIssueButton } from '../../../core/components/ReportIssueButton';
 import { DRUG_MONOGRAPHS } from '../data/monographs';
 import { PHARM_UNITS, PHARM_UNIT_BY_ID } from '../data/units';
 import type { Pharm1UnitId } from '../types';
@@ -209,6 +210,14 @@ export const PharmMonographScreen: React.FC<PharmMonographScreenProps> = ({ onEx
                         </span>
                       </div>
                     )}
+                    <div className="pt-1 flex justify-end">
+                      <ReportIssueButton
+                        courseId="pharmacology_1"
+                        itemId={drug.id}
+                        itemTitle={`${drug.genericName} (${drug.brandNames})`}
+                        screen="monographs"
+                      />
+                    </div>
                   </div>
                 )}
               </article>

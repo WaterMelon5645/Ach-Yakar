@@ -45,5 +45,62 @@ service cloud.firestore {
         && request.resource.data.createdAt is timestamp;
       allow update, delete: if false;
     }
+
+    match /reports/{reportId} {
+      allow read, update, delete: if false;
+      allow create: if request.resource.data.keys().hasOnly([
+          'courseId',
+          'itemId',
+          'itemTitle',
+          'screen',
+          'category',
+          'note',
+          'reporterName',
+          'reporterId',
+          'createdAt'
+        ])
+        && request.resource.data.keys().hasAll([
+          'courseId',
+          'itemId',
+          'itemTitle',
+          'screen',
+          'category',
+          'note',
+          'reporterName',
+          'reporterId',
+          'createdAt'
+        ])
+        && request.resource.data.courseId in [
+          'internal_med_1',
+          'pharmacology_1',
+          'surgical_1',
+          'pediatrics_1',
+          'geriatrics',
+          'clinical_principles'
+        ]
+        && request.resource.data.itemId is string
+        && request.resource.data.itemId.size() >= 1
+        && request.resource.data.itemId.size() <= 80
+        && request.resource.data.itemTitle is string
+        && request.resource.data.itemTitle.size() >= 1
+        && request.resource.data.itemTitle.size() <= 120
+        && request.resource.data.screen is string
+        && request.resource.data.screen.size() >= 1
+        && request.resource.data.screen.size() <= 40
+        && request.resource.data.category in [
+          'clinical_error',
+          'lecturer_note',
+          'typo',
+          'other'
+        ]
+        && request.resource.data.note is string
+        && request.resource.data.note.size() >= 2
+        && request.resource.data.note.size() <= 400
+        && request.resource.data.reporterName is string
+        && request.resource.data.reporterName.size() <= 24
+        && request.resource.data.reporterId is string
+        && request.resource.data.reporterId.size() <= 40
+        && request.resource.data.createdAt is timestamp;
+    }
   }
 }

@@ -14,7 +14,7 @@ export const ComingSoonCourseModal: React.FC<ComingSoonCourseModalProps> = ({
   onClose,
 }) => {
   const accent = COURSE_ACCENT_STYLES[course.accent];
-  const isNextUp = course.id === 'pharmacology_1';
+  const isNextUp = course.id === 'surgical_1';
 
   return (
     <div
@@ -56,7 +56,7 @@ export const ComingSoonCourseModal: React.FC<ComingSoonCourseModalProps> = ({
         <div className="p-4 space-y-3.5">
           <p className="text-[12.5px] text-slate-300 leading-relaxed font-medium">
             {isNextUp
-              ? 'היעד הראשון שלנו מיד אחרי ליטוש ה-Hub: נקלוט את המצגות והשחזורים, נעביר בקרה קלינית ונתפור משחק ייעודי מותאם בדיוק לאופי המבחן.'
+              ? 'היעד הבא שלנו! כירורגית תיבנה בצורה מודולרית — 5 תתי-נושאים ממרצים שונים שייפתחו אחד-אחר-אחד מיד לאחר בקרה קלינית מלאה, עם משחק ותרגול מותאמים לכל מחלקה.'
               : 'הקורס משוריין במפת הדרכים של ״אח יקר״ ונבנה נקודתית לפי חומר המרצים ושחזורים, עם מיקרו-חוויה שמותאמת בדיוק לאופי החומר.'}
           </p>
 

@@ -21,6 +21,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { MetallicMedal } from '../../../core/components/MetallicMedal';
+import { ReportIssueButton } from '../../../core/components/ReportIssueButton';
 import { hapticsEngine } from '../../../core/engine/haptics';
 import { soundEngine } from '../../../core/engine/sound';
 import {
@@ -750,6 +751,15 @@ export const PharmPracticeScreen: React.FC<PharmPracticeScreenProps> = ({
                             🎓 {q.lecturerNote}
                           </p>
                         )}
+                        <div className="pt-1 flex justify-end">
+                          <ReportIssueButton
+                            courseId="pharmacology_1"
+                            itemId={q.id}
+                            itemTitle={q.stem.slice(0, 90)}
+                            screen="exam_sim"
+                            compact
+                          />
+                        </div>
                       </div>
                     )}
                   </div>
@@ -978,10 +988,19 @@ export const PharmPracticeScreen: React.FC<PharmPracticeScreenProps> = ({
         {/* Immediate 3-Part Clinical Debrief in Practice Mode */}
         {!isExam && practiceSelectedId && (
           <section className="rounded-[20px] border border-violet-300/35 bg-[#1c163a]/95 p-3.5 space-y-2 text-[11.5px] leading-relaxed shadow-xl">
-            <div className="font-black text-[12.5px] text-white">
-              {practiceSelectedId === currentQuestion.correctId
-                ? '✅ תשובה מדויקת!'
-                : '❌ הנה ההסבר המלא לשאלה:'}
+            <div className="flex items-center justify-between gap-2">
+              <div className="font-black text-[12.5px] text-white">
+                {practiceSelectedId === currentQuestion.correctId
+                  ? '✅ תשובה מדויקת!'
+                  : '❌ הנה ההסבר המלא לשאלה:'}
+              </div>
+              <ReportIssueButton
+                courseId="pharmacology_1"
+                itemId={currentQuestion.id}
+                itemTitle={currentQuestion.stem.slice(0, 90)}
+                screen="pharm_practice"
+                compact
+              />
             </div>
             <div className="rounded-xl bg-white/[0.05] p-2.5">
               <span className="font-black text-violet-300">⚙️ מנגנון: </span>

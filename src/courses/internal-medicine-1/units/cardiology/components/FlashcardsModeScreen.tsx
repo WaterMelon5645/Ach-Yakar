@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { ReportIssueButton } from '../../../../../core/components/ReportIssueButton';
 import {
   Activity,
   ArrowRight,
@@ -580,9 +581,18 @@ export const FlashcardsModeScreen: React.FC<FlashcardsModeScreenProps> = ({
                               <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/60 text-emerald-200 text-[10px] font-black">
                                 ✓ האבחנה הנכונה
                               </span>
-                              <span dir="ltr" className="font-mono-num text-[11px] font-bold text-emerald-300">
-                                {def.englishName}
-                              </span>
+                              <div className="flex items-center gap-1.5">
+                                <span dir="ltr" className="font-mono-num text-[11px] font-bold text-emerald-300">
+                                  {def.englishName}
+                                </span>
+                                <ReportIssueButton
+                                  courseId="internal_med_1"
+                                  itemId={`ecg_${currentEcgId}`}
+                                  itemTitle={`${def.hebrewName} (${def.englishName})`}
+                                  screen="cardio_flashcards"
+                                  compact
+                                />
+                              </div>
                             </div>
                             <h2 className="text-[18px] font-black text-white leading-tight mt-1">
                               {def.hebrewName}
@@ -627,8 +637,17 @@ export const FlashcardsModeScreen: React.FC<FlashcardsModeScreenProps> = ({
                       return (
                         <div className="flex-1 min-h-0 overflow-y-auto custom-scroll space-y-2 pr-0.5">
                           <div className="rounded-2xl bg-emerald-950/60 border border-emerald-400/60 p-2.5">
-                            <div className="text-[10px] font-black text-emerald-300">
-                              ✓ תרופת הבחירה / תשובה נכונה
+                            <div className="flex items-center justify-between gap-2">
+                              <div className="text-[10px] font-black text-emerald-300">
+                                ✓ תרופת הבחירה / תשובה נכונה
+                              </div>
+                              <ReportIssueButton
+                                courseId="internal_med_1"
+                                itemId={currentPharm.id}
+                                itemTitle={correctOpt?.title ?? currentPharm.id}
+                                screen="cardio_flashcards"
+                                compact
+                              />
                             </div>
                             <div className="text-[15px] font-black text-white leading-tight mt-0.5">
                               {correctOpt?.title}
