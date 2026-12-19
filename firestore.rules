@@ -1,0 +1,49 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /scores/{entryId} {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasAll([
+          'courseId',
+          'modeId',
+          'nickname',
+          'playerId',
+          'rawScore',
+          'normalizedScore',
+          'metaSummary',
+          'createdAt'
+        ])
+        && request.resource.data.courseId in [
+          'internal_med_1',
+          'pharmacology_1',
+          'surgical_1',
+          'pediatrics_1',
+          'geriatrics',
+          'clinical_principles'
+        ]
+        && request.resource.data.modeId is string
+        && request.resource.data.modeId.size() >= 1
+        && request.resource.data.modeId.size() <= 40
+        && request.resource.data.nickname is string
+        && request.resource.data.nickname.size() >= 1
+        && request.resource.data.nickname.size() <= 20
+        && request.resource.data.playerId is string
+        && request.resource.data.playerId.size() >= 4
+        && request.resource.data.playerId.size() <= 40
+        && request.resource.data.rawScore is int
+        && request.resource.data.rawScore >= 0
+        && request.resource.data.rawScore <= 999999
+        && request.resource.data.normalizedScore is int
+        && request.resource.data.normalizedScore >= 0
+        && request.resource.data.normalizedScore <= 1000
+        && request.resource.data.metaSummary is string
+        && request.resource.data.metaSummary.size() <= 60
+        && (!('avatarCode' in request.resource.data)
+            || (request.resource.data.avatarCode is string
+                && request.resource.data.avatarCode.size() >= 1
+                && request.resource.data.avatarCode.size() <= 64))
+        && request.resource.data.createdAt is timestamp;
+      allow update, delete: if false;
+    }
+  }
+}
